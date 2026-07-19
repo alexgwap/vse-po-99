@@ -1,7 +1,9 @@
-from pydantic import BaseModel, EmailStr, SecretStr
+from pydantic import BaseModel, SecretStr
 
 
 class ResendConfig(BaseModel):
     api_key: SecretStr
-    sender_email: EmailStr = "onboarding@resend.dev"
-    sender_name: str = "Acme"
+    webhook_signing_secret: SecretStr
+    base_url: str = "https://api.resend.com"
+    timeout_seconds: float = 10.0
+    user_agent: str = "FastAPI-EmailPassword/0.1"

@@ -10,6 +10,7 @@ dependencies = [
     "itsdangerous>=2.2.0",
     "pydantic[email]>=2.13.4",
     "redis>=8.0.1",
+    "svix>=1.0",
     "taskiq>=0.12.4",
     "taskiq-aio-pika>=0.6.0",
 ]
