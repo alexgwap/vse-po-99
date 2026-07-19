@@ -1,0 +1,129 @@
+[project]
+name = "fastapi-email-password"
+version = "0.1.0"
+requires-python = ">=3.14"
+dependencies = [
+    "aio-pika>=10.0.1",
+    "argon2-cffi>=25.1.0",
+    "fastapi[standard]>=0.139.2",
+    "httpx[http2]>=0.28.1",
+    "itsdangerous>=2.2.0",
+    "pydantic[email]>=2.13.4",
+    "redis>=8.0.1",
+    "taskiq>=0.12.4",
+    "taskiq-aio-pika>=0.6.0",
+]
+
+[dependency-groups]
+dev = [
+    "mypy>=2.3.0",
+    "pyrefly>=1.1.1",
+    "pytest>=9.1.1",
+    "pytest-asyncio>=1.4.0",
+    "ruff>=0.15.22",
+    "ty>=0.0.61",
+]
+
+[tool.fastapi]
+entrypoint = "src.app.main:app"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+
+[build-system]
+requires = ["uv_build>=0.11.29,<0.12"]
+build-backend = "uv_build"
+
+[tool.ruff]
+# Exclude a variety of commonly ignored directories.
+exclude = [
+    ".bzr",
+    ".direnv",
+    ".eggs",
+    ".git",
+    ".git-rewrite",
+    ".hg",
+    ".ipynb_checkpoints",
+    ".mypy_cache",
+    ".nox",
+    ".pants.d",
+    ".pyenv",
+    ".pytest_cache",
+    ".pytype",
+    ".ruff_cache",
+    ".svn",
+    ".tox",
+    ".venv",
+    ".vscode",
+    "__pypackages__",
+    "_build",
+    "buck-out",
+    "build",
+    "dist",
+    "node_modules",
+    "site-packages",
+    "venv",
+    "migrations",
+]
+
+# Same as Black.
+line-length = 88
+indent-width = 4
+
+# Assume Python 3.14
+target-version = "py314"
+
+[tool.ruff.lint.per-file-ignores]
+# Tests may use `assert` (S101) and private helpers from the module under test.
+"tests/**" = ["S101"]
+
+[tool.ruff.lint]
+select = [
+    "ASYNC",
+    "T20",
+    "F",
+    "E",
+    "I",
+    "N",
+    "UP",
+    "RUF",
+    "B",
+    "C4",
+    "ISC",
+    "PIE",
+    "PT",
+    "PTH",
+    "SIM",
+    "TID",
+    #    "TC",
+    "S",
+    "W",
+]
+ignore = []
+
+# Allow fix for all enabled rules (when `--fix`) is provided.
+fixable = ["ALL"]
+unfixable = []
+
+# Allow unused variables when underscore-prefixed.
+dummy-variable-rgx = "^(_+|(_+[a-zA-Z0-9_]*[a-zA-Z0-9]+?))$"
+
+[tool.ruff.format]
+# Like Black, use double quotes for strings.
+quote-style = "double"
+
+# Like Black, indent with spaces, rather than tabs.
+indent-style = "space"
+
+# Like Black, respect magic trailing commas.
+skip-magic-trailing-comma = false
+
+# Like Black, automatically detect the appropriate line ending.
+line-ending = "auto"
+
+docstring-code-format = true
+docstring-code-line-length = 88
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Query", "fastapi.Header", "fastapi.Body"]
