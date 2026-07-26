@@ -1,4 +1,4 @@
-from itsdangerous import BadSignature, SignatureExpired, URLSafeSerializer
+from itsdangerous import BadSignature, URLSafeSerializer
 
 from fastapi_email_password.config.auth import AuthConfig
 
@@ -16,8 +16,6 @@ class ItsDangerousSessionSigner:
 
     def unsign(self, token: str) -> str | None:
         try:
-            return self._s.loads(token, max_age=self._config.session_ttl_seconds)
-        except SignatureExpired:
-            return None
+            return self._s.loads(token)
         except BadSignature:
             return None

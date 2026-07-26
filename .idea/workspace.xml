@@ -5,60 +5,18 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="278824cf-1d4b-4848-97c5-d21b274598b3" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/MypyPlugin.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/fastapi-email-password.iml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/inspectionProfiles/profiles_settings.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/modules.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/pyLspTools.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/pyProjectModel.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/pyTypeEngine.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/ruff.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Dockerfile" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/docker-compose.yml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/pyproject.toml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/fastapi_email_password/__init__.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/fastapi_email_password/api/__init__.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/fastapi_email_password/config/__init__.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/fastapi_email_password/config/app.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/fastapi_email_password/config/auth.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/fastapi_email_password/config/fields.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/fastapi_email_password/config/ioc/__init__.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/fastapi_email_password/config/ioc/di.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/fastapi_email_password/config/ioc/providers.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/fastapi_email_password/config/ioc/resend.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/fastapi_email_password/config/logging.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/fastapi_email_password/config/rabbit.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/fastapi_email_password/config/redis.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/fastapi_email_password/config/resend.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/fastapi_email_password/config/settings.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/fastapi_email_password/db/__init__.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/fastapi_email_password/db/repos/__init__.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/fastapi_email_password/db/repos/user.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/fastapi_email_password/dto/__init__.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/fastapi_email_password/dto/user.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/fastapi_email_password/infra/__init__.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/fastapi_email_password/infra/auth/__init__.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/fastapi_email_password/infra/auth/password/__init__.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/fastapi_email_password/infra/auth/password/hasher.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/fastapi_email_password/infra/auth/password/validator.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/fastapi_email_password/infra/auth/session/__init__.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/fastapi_email_password/infra/auth/session/repo.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/fastapi_email_password/infra/auth/session/scripts.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/fastapi_email_password/infra/auth/session/signer.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/fastapi_email_password/infra/email/__init__.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/fastapi_email_password/infra/email/email.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/fastapi_email_password/infra/email/resend.yaml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/fastapi_email_password/main.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/fastapi_email_password/models/__init__.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/fastapi_email_password/models/user.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/fastapi_email_password/schemas/__init__.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/fastapi_email_password/schemas/session.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/fastapi_email_password/services/__init__.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/fastapi_email_password/services/auth.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/uv.lock" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/fastapi_email_password/infra/auth/password/reset_token_repo.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/fastapi_email_password/infra/auth/password/twofa/__init__.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/fastapi_email_password/infra/auth/password/twofa/code.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/fastapi_email_password/infra/rate_limiting/__init__.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/fastapi_email_password/infra/rate_limiting/rate_limiter.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/fastapi_email_password/infra/rate_limiting/scripts.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/fastapi-email-password.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/fastapi-email-password.iml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/infra/auth/session/repo.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/fastapi_email_password/infra/auth/session/repo.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/infra/auth/session/signer.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/fastapi_email_password/infra/auth/session/signer.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/infra/email/client.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/fastapi_email_password/infra/email/client.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/services/auth.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/fastapi_email_password/services/auth.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -66,13 +24,13 @@
     <option name="LAST_RESOLUTION" value="IGNORE" />
   </component>
   <component name="EmbeddingIndexingInfo">
-    <option name="cachedIndexableFilesCount" value="44" />
+    <option name="cachedIndexableFilesCount" value="94" />
   </component>
   <component name="FileTemplateManagerImpl">
     <option name="RECENT_TEMPLATES">
       <list>
-        <option value="Python Script" />
         <option value="OpenAPI" />
+        <option value="Python Script" />
       </list>
     </option>
   </component>
@@ -85,67 +43,67 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0" />
-      <entry key="MS500" value="1.0000000000348512" />
-      <entry key="S2" value="1.0024297109653595" />
-      <entry key="S5" value="1.0903440198313636" />
-      <entry key="S10" value="1.3361441792896696" />
-      <entry key="S30" value="2.9579009973097223" />
-      <entry key="S60" value="5.585645372220862" />
-      <entry key="M2" value="9.414094399019044" />
-      <entry key="M5" value="17.737965987390005" />
-      <entry key="M10" value="29.87267139000921" />
-      <entry key="M15" value="40.414584146202415" />
-      <entry key="M30" value="61.6630591320012" />
-      <entry key="H1" value="80.64036507538678" />
-      <entry key="H2" value="93.67991053974576" />
-      <entry key="H4" value="101.37641621860575" />
-      <entry key="D1" value="108.4932064712532" />
-      <entry key="W1" value="109.78296929474432" />
+      <entry key="MS100" value="1.000000000016832" />
+      <entry key="MS500" value="1.007002083590386" />
+      <entry key="S2" value="1.2892722827392085" />
+      <entry key="S5" value="1.6088674104268943" />
+      <entry key="S10" value="1.7802995652807971" />
+      <entry key="S30" value="1.9233264723827916" />
+      <entry key="S60" value="2.138082562717984" />
+      <entry key="M2" value="4.218833349798041" />
+      <entry key="M5" value="19.322292914283018" />
+      <entry key="M10" value="47.021116582167025" />
+      <entry key="M15" value="68.24154139399403" />
+      <entry key="M30" value="108.8477982166392" />
+      <entry key="H1" value="160.6769005065062" />
+      <entry key="H2" value="228.30684749934906" />
+      <entry key="H4" value="301.6470983863122" />
+      <entry key="D1" value="419.807364038211" />
+      <entry key="W1" value="449.6487947583876" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
-      <entry key="MS500" value="1.306123509738959E-288" />
-      <entry key="S2" value="1.0690451847042166E-72" />
-      <entry key="S5" value="1.6277901818355273E-29" />
-      <entry key="S10" value="4.034588184607105E-15" />
-      <entry key="S30" value="1.5925122692696004E-5" />
-      <entry key="S60" value="0.004093456319921432" />
-      <entry key="M2" value="0.08110720314265661" />
-      <entry key="M5" value="0.7872423817611914" />
-      <entry key="M10" value="2.1066400726391494" />
-      <entry key="M15" value="3.1556758849537627" />
-      <entry key="M30" value="5.078674191291764" />
-      <entry key="H1" value="6.671379420609784" />
-      <entry key="H2" value="7.722125360197442" />
-      <entry key="H4" value="8.329378148334223" />
-      <entry key="D1" value="8.883516163728595" />
-      <entry key="W1" value="8.983239691630976" />
+      <entry key="MS500" value="7.571821139480012E-308" />
+      <entry key="S2" value="2.3324185841922675E-77" />
+      <entry key="S5" value="3.297768334730789E-31" />
+      <entry key="S10" value="8.092074495576306E-16" />
+      <entry key="S30" value="1.5327601842196225E-5" />
+      <entry key="S60" value="0.006286543661448725" />
+      <entry key="M2" value="0.14902925153925675" />
+      <entry key="M5" value="1.3397759031461267" />
+      <entry key="M10" value="3.312103842866592" />
+      <entry key="M15" value="4.662739875132915" />
+      <entry key="M30" value="6.9363987581273" />
+      <entry key="H1" value="9.648335953863231" />
+      <entry key="H2" value="13.548142155098423" />
+      <entry key="H4" value="18.266104565655503" />
+      <entry key="D1" value="26.471735907782183" />
+      <entry key="W1" value="28.61376223430869" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.0016310310926335343" />
-      <entry key="MS500" value="0.27700808697287127" />
-      <entry key="S2" value="0.7270813391919776" />
-      <entry key="S5" value="0.9560915750539654" />
-      <entry key="S10" value="1.2486925782418419" />
-      <entry key="S30" value="2.8981005734926435" />
-      <entry key="S60" value="5.536544777079946" />
-      <entry key="M2" value="9.453389804075455" />
-      <entry key="M5" value="18.49386652501052" />
-      <entry key="M10" value="31.94870724639941" />
-      <entry key="M15" value="43.539531926671444" />
-      <entry key="M30" value="66.71500418487693" />
-      <entry key="H1" value="87.29307920883392" />
-      <entry key="H2" value="101.39085481755461" />
-      <entry key="H4" value="109.69965526417978" />
-      <entry key="D1" value="117.37561467629205" />
-      <entry key="W1" value="118.76604850896537" />
+      <entry key="MS100" value="1.590677289386558E-5" />
+      <entry key="MS500" value="0.11572282663869339" />
+      <entry key="S2" value="0.8538036963042773" />
+      <entry key="S5" value="1.4012233105815632" />
+      <entry key="S10" value="1.669662737515028" />
+      <entry key="S30" value="1.8847612666079359" />
+      <entry key="S60" value="2.1230467467945573" />
+      <entry key="M2" value="4.342334517977349" />
+      <entry key="M5" value="20.607265937679927" />
+      <entry key="M10" value="50.271112951243765" />
+      <entry key="M15" value="72.84691390298138" />
+      <entry key="M30" value="115.74092081416973" />
+      <entry key="H1" value="170.29378845967423" />
+      <entry key="H2" value="241.83238994841048" />
+      <entry key="H4" value="319.89798195875215" />
+      <entry key="D1" value="446.2754670213323" />
+      <entry key="W1" value="478.26199764470067" />
     </decayedShown>
   </component>
-  <component name="ProjectColorInfo"><![CDATA[{
-  "customColor": "",
-  "associatedIndex": 1
-}]]></component>
+  <component name="ProjectColorInfo">{
+  &quot;customColor&quot;: &quot;&quot;,
+  &quot;associatedIndex&quot;: 1
+}</component>
   <component name="ProjectId" id="3Gi29lcORIsUcSpCSrh4f6rI2Kg" />
   <component name="ProjectLevelVcsManager">
     <ConfirmationsSetting value="2" id="Add" />
@@ -154,30 +112,31 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "ModuleVcsDetector.initialDetectionPerformed": "true",
-    "RunOnceActivity.MCP Project settings loaded": "true",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
-    "SHARE_PROJECT_CONFIGURATION_FILES": "true",
-    "codeWithMe.voiceChat.enabledByDefault": "false",
-    "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1": "true",
-    "git-widget-placeholder": "main",
-    "junie.onboarding.icon.badge.shown": "true",
-    "node.js.detected.package.eslint": "true",
-    "node.js.detected.package.tslint": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.tslint": "(autodetect)",
-    "nodejs_package_manager_path": "npm",
-    "settings.editor.selected.configurable": "com.intellij.python.ty.TyConfigurable",
-    "to.speed.mode.migration.done": "true"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.MCP Project settings loaded&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
+    &quot;SHARE_PROJECT_CONFIGURATION_FILES&quot;: &quot;true&quot;,
+    &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,
+    &quot;com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
+    &quot;junie.onboarding.icon.badge.shown&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;com.intellij.python.ty.TyConfigurable&quot;,
+    &quot;to.speed.mode.migration.done&quot;: &quot;true&quot;
   }
-}]]></component>
+}</component>
   <component name="RecentsManager">
     <key name="MoveFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/src/fastapi_email_password/infra/auth/password/2fa" />
       <recent name="$PROJECT_DIR$/src/fastapi_email_password/infra/email" />
     </key>
   </component>

@@ -33,7 +33,7 @@ class ResendClient:
         scheduled_at: str | None = None,
         idempotency_key: str | None = None,
     ) -> models.SentEmail:
-        request = models.SendEmailRequest(
+        request = models.SendEmailRequest(  # type: ignore[missing-argument]
             from_=sender,
             to=to,
             subject=subject,
@@ -57,9 +57,7 @@ class ResendClient:
         )
 
     async def get(self, email_id: str) -> models.Email:
-        return await self._request(
-            "GET", f"/emails/{email_id}", model=models.Email
-        )
+        return await self._request("GET", f"/emails/{email_id}", model=models.Email)
 
     async def list(
         self,
@@ -72,9 +70,7 @@ class ResendClient:
             "GET", "/emails", model=models.EmailList, params=params
         )
 
-    async def update(
-        self, email_id: str, *, scheduled_at: str
-    ) -> models.UpdatedEmail:
+    async def update(self, email_id: str, *, scheduled_at: str) -> models.UpdatedEmail:
         return await self._request(
             "PATCH",
             f"/emails/{email_id}",

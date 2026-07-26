@@ -9,7 +9,6 @@ class UserCreateDto:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class UserUpdateDto:
-    id: str
-    email: str | None
-    is_verified: bool | None
-    password_hash: str | None
+    email: str | None = None
+    is_verified: bool | None = None
+    password_hash: str | None = None
