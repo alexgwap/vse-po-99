@@ -36,8 +36,9 @@ router, register exception handlers.
 
 ## Endpoint Map
 
-Each `AuthService` method maps to one endpoint (13 total). "Auth" = requires a
-valid session cookie.
+Twelve endpoints. `AuthService.authenticate` has no direct endpoint — it is
+consumed internally by the `get_user` dependency. "Auth" = requires a valid
+session cookie.
 
 | Service method | HTTP | Path | Auth | Behaviour |
 |---|---|---|---|---|
@@ -46,7 +47,6 @@ valid session cookie.
 | `verify_email` | POST | `/auth/verify-email` | – | consume token; `200` |
 | `signin` | POST | `/auth/signin` | – | returns `{"login_token": ...}` (2FA pending) |
 | `verify_2fa` | POST | `/auth/2fa/verify` | – | signs session, sets cookie, `200` |
-| `authenticate` | GET | `/auth/me` | cookie | returns current session |
 | `get_active_sessions` | GET | `/auth/sessions` | cookie | list of sessions |
 | `logout` | POST | `/auth/logout` | cookie | deletes session, clears cookie |
 | `logout_all` | POST | `/auth/logout-all` | cookie | deletes all sessions |
@@ -114,9 +114,30 @@ single handler with a lookup table). Mapping:
 
 Each handler returns a JSON body `{"detail": "..."}`.
 
+## Rate Limiting
+
+Every public (unauthenticated) endpoint is protected with the existing
+`rate_limit(endpoint, max_requests, window)` dependency (keyed by client IP,
+no-ops when `settings.app.rate_limit_enabled` is false). Applied per route:
+
+| Endpoint | max_requests | window (s) |
+|---|---|---|
+| `POST /auth/signup` | 5 | 60 |
+| `GET /auth/verify-email/{token}` | 10 | 60 |
+| `POST /auth/verify-email` | 10 | 60 |
+| `POST /auth/signin` | 5 | 60 |
+| `POST /auth/2fa/verify` | 5 | 60 |
+| `POST /auth/password-reset/request` | 3 | 60 |
+| `POST /auth/password-reset/confirm` | 5 | 60 |
+
+Authenticated endpoints (`/auth/sessions`, `/auth/logout*`,
+`/auth/password/change`) are gated by the session cookie and are left without an
+extra IP rate limit for this demo. The `endpoint` string passed to `rate_limit`
+is unique per route so counters don't collide.
+
 ## Out of Scope
 
 - No changes to `AuthService`, interfaces, repos, or infra.
 - No tests, no migrations.
-- No rate-limit tuning beyond reusing the existing `rate_limit` dependency where
-  a demo endpoint clearly benefits (optional, not required).
+- No new rate-limiting infrastructure — only reuse of the existing `rate_limit`
+  dependency.
