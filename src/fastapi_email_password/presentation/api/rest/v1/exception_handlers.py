@@ -26,11 +26,24 @@ _STATUS_MAP: dict[type[AuthError], int] = {
     UserNotFoundError: status.HTTP_404_NOT_FOUND,
 }
 
+_DETAIL_MAP: dict[type[AuthError], str] = {
+    UserAlreadyExistsError: "An account with this email already exists.",
+    InvalidCredentialsError: "Invalid email or password.",
+    EmailNotVerifiedError: (
+        "Email address not verified. A new confirmation email has been sent."
+    ),
+    InvalidVerificationTokenError: "Invalid or expired verification token.",
+    InvalidResetTokenError: "Invalid or expired password reset token.",
+    LoginChallengeExpiredError: "Login session expired. Please sign in again.",
+    InvalidTwoFactorCodeError: "Invalid or expired two-factor code.",
+    UserNotFoundError: "User not found.",
+}
+
 
 async def _handle_auth_error(_: Request, exc: AuthError) -> JSONResponse:
     status_code = _STATUS_MAP.get(type(exc), status.HTTP_400_BAD_REQUEST)
-    detail = exc.__doc__ or "Authentication error"
-    return JSONResponse(status_code=status_code, content={"detail": detail.strip()})
+    detail = _DETAIL_MAP.get(type(exc), "Authentication error.")
+    return JSONResponse(status_code=status_code, content={"detail": detail})
 
 
 def register_exception_handlers(app: FastAPI) -> None:
