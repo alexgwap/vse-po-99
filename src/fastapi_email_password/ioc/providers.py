@@ -38,6 +38,7 @@ from fastapi_email_password.application.interactors.product import (
     UpdateProductInteractor,
 )
 from fastapi_email_password.application.interactors.user import (
+    DeleteUserAccountInteractor,
     GetUserProfileInteractor,
     UpdateUserProfileInteractor,
 )
@@ -65,6 +66,7 @@ from fastapi_email_password.application.interfaces import (
     TwoFactorCodes,
     UploadIntentStore,
     UploadUrlIssuer,
+    UserDeleter,
     UserReader,
     UserSaver,
     UserUpdater,
@@ -181,7 +183,7 @@ class UserGatewayProvider(Provider):
     gateway = provide(
         UserGateway,
         scope=Scope.REQUEST,
-        provides=AnyOf[UserReader, UserSaver, UserUpdater],
+        provides=AnyOf[UserReader, UserSaver, UserUpdater, UserDeleter],
     )
 
 
@@ -215,6 +217,7 @@ class ProductInteractorProvider(Provider):
 class UserProfileInteractorProvider(Provider):
     get = provide(GetUserProfileInteractor, scope=Scope.REQUEST)
     update = provide(UpdateUserProfileInteractor, scope=Scope.REQUEST)
+    delete = provide(DeleteUserAccountInteractor, scope=Scope.REQUEST)
 
 
 class S3ClientProvider(Provider):
