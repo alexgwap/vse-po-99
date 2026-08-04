@@ -13,8 +13,10 @@ from fastapi_email_password.application.interfaces.password_reset_token_store im
 from fastapi_email_password.application.interfaces.password_validator import (
     PasswordValidator,
 )
+from fastapi_email_password.application.interfaces.product_cache import ProductCache
 from fastapi_email_password.application.interfaces.product_gateway import (
     ProductDeleter,
+    ProductGateway,
     ProductReader,
     ProductSaver,
     ProductUpdater,
@@ -39,8 +41,10 @@ from fastapi_email_password.application.interfaces.two_factor_codes import (
 from fastapi_email_password.application.interfaces.upload_intent_store import (
     UploadIntentStore,
 )
+from fastapi_email_password.application.interfaces.user_cache import UserCache
 from fastapi_email_password.application.interfaces.user_gateway import (
     UserDeleter,
+    UserGateway,
     UserReader,
     UserSaver,
     UserUpdater,
@@ -58,7 +62,9 @@ __all__ = [
     "PasswordHasher",
     "PasswordResetTokenStore",
     "PasswordValidator",
+    "ProductCache",
     "ProductDeleter",
+    "ProductGateway",
     "ProductReader",
     "ProductSaver",
     "ProductUpdater",
@@ -72,7 +78,9 @@ __all__ = [
     "UUIDGenerator",
     "UploadIntentStore",
     "UploadUrlIssuer",
+    "UserCache",
     "UserDeleter",
+    "UserGateway",
     "UserReader",
     "UserSaver",
     "UserUpdater",

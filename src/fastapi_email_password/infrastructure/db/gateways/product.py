@@ -4,18 +4,13 @@ from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from fastapi_email_password.application.dto.product import ProductUpdateDto
-from fastapi_email_password.application.interfaces import (
-    ProductDeleter,
-    ProductReader,
-    ProductSaver,
-    ProductUpdater,
-)
+from fastapi_email_password.application.interfaces import ProductGateway
 from fastapi_email_password.domain.product import Product as ProductEntity
 from fastapi_email_password.infrastructure.db.mappers.product import ProductDBMapper
 from fastapi_email_password.infrastructure.db.models.product import Product
 
 
-class ProductGateway(ProductReader, ProductSaver, ProductUpdater, ProductDeleter):
+class ProductDBGateway(ProductGateway):
     _mapper = ProductDBMapper()
 
     def __init__(self, session: AsyncSession) -> None:
@@ -31,9 +26,7 @@ class ProductGateway(ProductReader, ProductSaver, ProductUpdater, ProductDeleter
             return None
         return self._mapper.to_domain(model)
 
-    async def read_many(
-        self, limit: int = 10, offset: int = 0
-    ) -> list[ProductEntity]:
+    async def read_many(self, limit: int = 10, offset: int = 0) -> list[ProductEntity]:
         stmt = select(Product).offset(offset).limit(limit)
         result = await self._session.execute(stmt)
         return [self._mapper.to_domain(model) for model in result.scalars().all()]
@@ -56,9 +49,7 @@ class ProductGateway(ProductReader, ProductSaver, ProductUpdater, ProductDeleter
         return self._mapper.to_domain(model)
 
     async def delete(self, product_id: str) -> None:
-        await self._session.execute(
-            delete(Product).where(Product.id == product_id)
-        )
+        await self._session.execute(delete(Product).where(Product.id == product_id))
 
     async def set_photo_key(self, product_id: str, key: str | None) -> None:
         model = await self._get_model(product_id)

@@ -1,4 +1,4 @@
-from __future__ import annotations
+import logging
 
 from fastapi_email_password.application.dto.user import UserUpdateDto
 from fastapi_email_password.application.errors import UserNotFoundError
@@ -13,6 +13,8 @@ from fastapi_email_password.application.interfaces import (
 )
 from fastapi_email_password.domain.user import User
 
+logger = logging.getLogger(__name__)
+
 
 class GetUserProfileInteractor:
     def __init__(self, reader: UserReader) -> None:
@@ -23,6 +25,14 @@ class GetUserProfileInteractor:
         if user is None:
             raise UserNotFoundError()
         return user
+
+
+class ListUsersInteractor:
+    def __init__(self, reader: UserReader) -> None:
+        self._reader = reader
+
+    async def __call__(self, limit: int = 10, offset=0) -> list[User]:
+        return await self._reader.read_many(limit, offset)
 
 
 class UpdateUserProfileInteractor:
@@ -44,6 +54,7 @@ class UpdateUserProfileInteractor:
         if user is None:
             raise UserNotFoundError()
         await self._trx.commit()
+        logger.info("Updated profile for user %s", caller_id)
         return user
 
 
@@ -65,6 +76,7 @@ class DeleteUserAccountInteractor:
         self._trx = trx
 
     async def __call__(self, caller_id: str) -> None:
+        logger.info("Deleting account for user %s", caller_id)
         user = await self._user_reader.read_by_id(caller_id)
         if user is None:
             raise UserNotFoundError()
@@ -74,9 +86,18 @@ class DeleteUserAccountInteractor:
         if user.photo_key is not None:
             keys.append(user.photo_key)
 
+        # Revoke sessions before deleting the row. AuthenticateInteractor does
+        # not re-check that the user still exists, so revoking only after commit
+        # would leave a crash window in which a deleted account keeps valid,
+        # authenticatable sessions until they expire (up to the session TTL).
+        revoked = await self._sessions.delete_all(caller_id)
         await self._user_deleter.delete(caller_id)
-        await self._trx.commit()  # DB ON DELETE CASCADE removes owned products
+        await self._trx.commit()
+        logger.info(
+            "Deleted account for user %s (revoked %d session(s))",
+            caller_id,
+            len(revoked),
+        )
 
         for key in keys:
             await self._remover.delete(key)
-        await self._sessions.delete_all(caller_id)

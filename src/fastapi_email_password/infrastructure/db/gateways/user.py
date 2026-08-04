@@ -4,18 +4,13 @@ from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from fastapi_email_password.application.dto.user import UserUpdateDto
-from fastapi_email_password.application.interfaces import (
-    UserDeleter,
-    UserReader,
-    UserSaver,
-    UserUpdater,
-)
+from fastapi_email_password.application.interfaces import UserGateway
 from fastapi_email_password.domain.user import User as UserEntity
 from fastapi_email_password.infrastructure.db.mappers.user import UserDBMapper
 from fastapi_email_password.infrastructure.db.models.user import User
 
 
-class UserGateway(UserReader, UserSaver, UserUpdater, UserDeleter):
+class UserDBGateway(UserGateway):
     _mapper = UserDBMapper()
 
     def __init__(self, session: AsyncSession) -> None:
@@ -52,9 +47,12 @@ class UserGateway(UserReader, UserSaver, UserUpdater, UserDeleter):
         model = result.scalar_one_or_none()
         return self._mapper.to_domain(model) if model is not None else None
 
-    async def update(
-        self, user_id: str, dto: UserUpdateDto
-    ) -> UserEntity | None:
+    async def read_many(self, limit: int = 10, offset: int = 0) -> list[UserEntity]:
+        stmt = select(User).offset(offset).limit(limit)
+        result = await self._session.execute(stmt)
+        return [self._mapper.to_domain(model) for model in result.scalars().all()]
+
+    async def update(self, user_id: str, dto: UserUpdateDto) -> UserEntity | None:
         model = await self._get_model(user_id)
         if model is None:
             return None

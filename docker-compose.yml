@@ -1,0 +1,122 @@
+services:
+  backend: &app
+    image: myapp:latest
+    build: .
+    environment: &app-env
+      FEP__POSTGRES__HOST: postgres
+      FEP__RABBIT__HOST: rabbitmq
+      FEP__REDIS__HOST: redis
+      FEP__POSTGRES__PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      FEP__RESEND__API_KEY: ${RESEND_API_KEY:?RESEND_API_KEY is required}
+      FEP__S3__ENDPOINT_URL: http://minio:9000
+      FEP__S3__ACCESS_KEY: ${MINIO_ROOT_USER:-minioadmin}
+      FEP__S3__SECRET_KEY: ${MINIO_ROOT_PASSWORD:-minioadmin}
+      FEP__S3__BUCKET: photos
+    ports:
+      - "8000:8000"
+    depends_on:
+      migrator:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
+
+  migrator:
+    <<: *app
+    command: [ alembic, upgrade, head ]
+    ports: [ ]
+    develop: { }
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  worker:
+    <<: *app
+    command: [ taskiq, worker, "fastapi_email_password.infrastructure.tasks.worker:broker" ]
+    ports: [ ]
+
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx/demo.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - backend
+
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: fastapi_app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U postgres -d fastapi_app" ]
+      interval: 2s
+      timeout: 3s
+      retries: 40
+
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: [ "CMD", "rabbitmq-diagnostics", "-q", "ping" ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis:8-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: [ "CMD", "redis-cli", "ping" ]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+
+  minio-init:
+    image: minio/mc:latest
+    depends_on:
+      - minio
+    entrypoint: >
+      /bin/sh -c "
+      until mc alias set local http://minio:9000 ${MINIO_ROOT_USER:-minioadmin} ${MINIO_ROOT_PASSWORD:-minioadmin}; do
+        echo 'waiting for minio...'; sleep 1;
+      done;
+      mc mb --ignore-existing local/photos;
+      mc anonymous set download local/photos;
+      exit 0;
+      "
+
+volumes:
+  pgdata:
+  rabbitmq-data:
+  redis_data:
+  minio_data:

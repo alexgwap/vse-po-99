@@ -14,13 +14,13 @@ from fastapi_email_password.application.interactors.auth import (
     ChangePasswordInteractor,
     CheckVerificationTokenInteractor,
     GetActiveSessionsInteractor,
+    LoginInteractor,
     LogoutAllExceptInteractor,
     LogoutAllInteractor,
     LogoutInteractor,
+    RegisterInteractor,
     RequestPasswordResetInteractor,
     ResetPasswordInteractor,
-    SigninInteractor,
-    SignupInteractor,
     Verify2faInteractor,
     VerifyEmailInteractor,
 )
@@ -40,6 +40,7 @@ from fastapi_email_password.application.interactors.product import (
 from fastapi_email_password.application.interactors.user import (
     DeleteUserAccountInteractor,
     GetUserProfileInteractor,
+    ListUsersInteractor,
     UpdateUserProfileInteractor,
 )
 from fastapi_email_password.application.interfaces import (
@@ -53,6 +54,7 @@ from fastapi_email_password.application.interfaces import (
     PasswordHasher,
     PasswordResetTokenStore,
     PasswordValidator,
+    ProductCache,
     ProductDeleter,
     ProductReader,
     ProductSaver,
@@ -66,6 +68,7 @@ from fastapi_email_password.application.interfaces import (
     TwoFactorCodes,
     UploadIntentStore,
     UploadUrlIssuer,
+    UserCache,
     UserDeleter,
     UserReader,
     UserSaver,
@@ -84,12 +87,20 @@ from fastapi_email_password.infrastructure.auth.session.signer import (
 )
 from fastapi_email_password.infrastructure.auth.session.store import RedisSessionStore
 from fastapi_email_password.infrastructure.auth.twofa.code import RedisTwoFactorCodes
-from fastapi_email_password.infrastructure.db.gateways.product import ProductGateway
-from fastapi_email_password.infrastructure.db.gateways.user import UserGateway
+from fastapi_email_password.infrastructure.cache.product import RedisProductCache
+from fastapi_email_password.infrastructure.cache.user import RedisUserCache
+from fastapi_email_password.infrastructure.db.gateways.product import ProductDBGateway
+from fastapi_email_password.infrastructure.db.gateways.user import UserDBGateway
 from fastapi_email_password.infrastructure.email.client import ResendClient
 from fastapi_email_password.infrastructure.email.http import (
     EmailHTTPClient,
     build_email_http_client,
+)
+from fastapi_email_password.infrastructure.gateways.cached_product import (
+    CachedProductGateway,
+)
+from fastapi_email_password.infrastructure.gateways.cached_user import (
+    CachedUserGateway,
 )
 from fastapi_email_password.infrastructure.images.webp import PillowImageConverter
 from fastapi_email_password.infrastructure.rate_limiting.rate_limiter import (
@@ -179,12 +190,19 @@ class EmailGatewayProvider(Provider):
         return ResendClient(client=client, config=settings.resend)
 
 
+class UserCacheProvider(Provider):
+    @provide(scope=Scope.APP)
+    def get_cache(self, redis: Redis, settings: Settings) -> UserCache:
+        return RedisUserCache(redis=redis, config=settings.cache)
+
+
 class UserGatewayProvider(Provider):
-    gateway = provide(
-        UserGateway,
-        scope=Scope.REQUEST,
-        provides=AnyOf[UserReader, UserSaver, UserUpdater, UserDeleter],
-    )
+    @provide(scope=Scope.REQUEST)
+    def gateway(
+        self, session: AsyncSession, cache: UserCache
+    ) -> AnyOf[UserReader, UserSaver, UserUpdater, UserDeleter]:
+        db_gateway = UserDBGateway(session)
+        return CachedUserGateway(db_gateway, cache, session)
 
 
 class UUIDGeneratorProvider(Provider):
@@ -193,17 +211,19 @@ class UUIDGeneratorProvider(Provider):
         return uuid7
 
 
+class ProductCacheProvider(Provider):
+    @provide(scope=Scope.APP)
+    def get_cache(self, redis: Redis, settings: Settings) -> ProductCache:
+        return RedisProductCache(redis=redis, config=settings.cache)
+
+
 class ProductGatewayProvider(Provider):
-    gateway = provide(
-        ProductGateway,
-        scope=Scope.REQUEST,
-        provides=AnyOf[
-            ProductReader,
-            ProductSaver,
-            ProductUpdater,
-            ProductDeleter,
-        ],
-    )
+    @provide(scope=Scope.REQUEST)
+    def gateway(
+        self, session: AsyncSession, cache: ProductCache
+    ) -> AnyOf[ProductReader, ProductSaver, ProductUpdater, ProductDeleter]:
+        db_gateway = ProductDBGateway(session)
+        return CachedProductGateway(db_gateway, cache, session)
 
 
 class ProductInteractorProvider(Provider):
@@ -216,6 +236,7 @@ class ProductInteractorProvider(Provider):
 
 class UserProfileInteractorProvider(Provider):
     get = provide(GetUserProfileInteractor, scope=Scope.REQUEST)
+    list = provide(ListUsersInteractor, scope=Scope.REQUEST)
     update = provide(UpdateUserProfileInteractor, scope=Scope.REQUEST)
     delete = provide(DeleteUserAccountInteractor, scope=Scope.REQUEST)
 
@@ -227,7 +248,7 @@ class S3ClientProvider(Provider):
         async with session.create_client(
             "s3",
             region_name=settings.s3.region,
-            endpoint_url=settings.s3.endpoint_url,
+            endpoint_url=settings.s3.endpoint_url.unicode_string(),
             aws_access_key_id=settings.s3.access_key.get_secret_value(),
             aws_secret_access_key=settings.s3.secret_key.get_secret_value(),
         ) as client:
@@ -266,7 +287,6 @@ class PhotoUploadPolicyProvider(Provider):
         return PhotoUploadPolicy(
             allowed_content_types=frozenset(settings.s3.allowed_content_types),
             max_bytes=settings.s3.max_upload_bytes,
-            key_prefix=settings.s3.key_prefix,
         )
 
 
@@ -354,10 +374,10 @@ class PasswordResetTokenProvider(Provider):
 class AuthInteractorProvider(Provider):
     scope = Scope.REQUEST
 
-    signup = provide(SignupInteractor)
+    register = provide(RegisterInteractor)
     check_verification_token = provide(CheckVerificationTokenInteractor)
     verify_email = provide(VerifyEmailInteractor)
-    signin = provide(SigninInteractor)
+    login = provide(LoginInteractor)
     verify_2fa = provide(Verify2faInteractor)
     authenticate = provide(AuthenticateInteractor)
     get_active_sessions = provide(GetActiveSessionsInteractor)

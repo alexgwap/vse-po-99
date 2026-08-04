@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 from dataclasses import asdict
 from typing import TYPE_CHECKING
 
@@ -19,6 +20,8 @@ if TYPE_CHECKING:
         ProductCreateDto,
         ProductUpdateDto,
     )
+
+logger = logging.getLogger(__name__)
 
 
 class CreateProductInteractor:
@@ -40,6 +43,7 @@ class CreateProductInteractor:
         )
         await self._gateway.save(product)
         await self._trx.commit()
+        logger.info("Created product %s for owner %s", product.id, caller_id)
         return product
 
 
@@ -77,11 +81,18 @@ class UpdateProductInteractor:
         if existing is None:
             return None
         if existing.owner_id != caller_id:
+            logger.warning(
+                "Access denied: user %s tried to update product %s owned by %s",
+                caller_id,
+                product_id,
+                existing.owner_id,
+            )
             raise AccessDeniedError()
         product = await self._gateway.update(product_id, dto)
         if product is None:
             return None
         await self._trx.commit()
+        logger.info("Updated product %s", product_id)
         return product
 
 
@@ -99,8 +110,15 @@ class DeleteProductInteractor:
     async def __call__(self, product_id: str, caller_id: str) -> None:
         existing = await self._reader.read_by_id(product_id)
         if existing is None:
-            return  # idempotent no-op
+            return
         if existing.owner_id != caller_id:
+            logger.warning(
+                "Access denied: user %s tried to delete product %s owned by %s",
+                caller_id,
+                product_id,
+                existing.owner_id,
+            )
             raise AccessDeniedError()
         await self._gateway.delete(product_id)
         await self._trx.commit()
+        logger.info("Deleted product %s", product_id)
