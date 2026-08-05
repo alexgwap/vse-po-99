@@ -55,6 +55,8 @@ from fastapi_email_password.application.interfaces import (
     PasswordResetTokenStore,
     PasswordValidator,
     ProductCache,
+    ProductCacheInvalidator,
+    ProductCacheReader,
     ProductDeleter,
     ProductReader,
     ProductSaver,
@@ -69,6 +71,8 @@ from fastapi_email_password.application.interfaces import (
     UploadIntentStore,
     UploadUrlIssuer,
     UserCache,
+    UserCacheInvalidator,
+    UserCacheReader,
     UserDeleter,
     UserReader,
     UserSaver,
@@ -192,17 +196,19 @@ class EmailGatewayProvider(Provider):
 
 class UserCacheProvider(Provider):
     @provide(scope=Scope.APP)
-    def get_cache(self, redis: Redis, settings: Settings) -> UserCache:
+    def get_cache(
+        self, redis: Redis, settings: Settings
+    ) -> AnyOf[UserCache, UserCacheReader, UserCacheInvalidator]:
         return RedisUserCache(redis=redis, config=settings.cache)
 
 
 class UserGatewayProvider(Provider):
     @provide(scope=Scope.REQUEST)
     def gateway(
-        self, session: AsyncSession, cache: UserCache
+        self, session: AsyncSession, cache: UserCacheReader
     ) -> AnyOf[UserReader, UserSaver, UserUpdater, UserDeleter]:
         db_gateway = UserDBGateway(session)
-        return CachedUserGateway(db_gateway, cache, session)
+        return CachedUserGateway(db_gateway, cache)
 
 
 class UUIDGeneratorProvider(Provider):
@@ -213,17 +219,19 @@ class UUIDGeneratorProvider(Provider):
 
 class ProductCacheProvider(Provider):
     @provide(scope=Scope.APP)
-    def get_cache(self, redis: Redis, settings: Settings) -> ProductCache:
+    def get_cache(
+        self, redis: Redis, settings: Settings
+    ) -> AnyOf[ProductCache, ProductCacheReader, ProductCacheInvalidator]:
         return RedisProductCache(redis=redis, config=settings.cache)
 
 
 class ProductGatewayProvider(Provider):
     @provide(scope=Scope.REQUEST)
     def gateway(
-        self, session: AsyncSession, cache: ProductCache
+        self, session: AsyncSession, cache: ProductCacheReader
     ) -> AnyOf[ProductReader, ProductSaver, ProductUpdater, ProductDeleter]:
         db_gateway = ProductDBGateway(session)
-        return CachedProductGateway(db_gateway, cache, session)
+        return CachedProductGateway(db_gateway, cache)
 
 
 class ProductInteractorProvider(Provider):

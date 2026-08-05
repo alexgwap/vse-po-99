@@ -1,3 +1,5 @@
+import logging
+
 from redis.asyncio import Redis
 
 from fastapi_email_password.application.interfaces import ProductCache
@@ -6,6 +8,8 @@ from fastapi_email_password.domain.product import Product
 from fastapi_email_password.infrastructure.cache.schemas.product import (
     ProductCacheSchema,
 )
+
+logger = logging.getLogger(__name__)
 
 
 class RedisProductCache(ProductCache):
@@ -35,7 +39,14 @@ class RedisProductCache(ProductCache):
         )
 
     async def delete(self, product_id: str) -> None:
-        await self._redis.delete(self._key(product_id))
+        # Best-effort invalidation: a failed delete is bounded staleness (until
+        # TTL), never a failed request on an already-committed write.
+        try:
+            await self._redis.delete(self._key(product_id))
+        except Exception:
+            logger.warning(
+                "Cache invalidation failed for product %s", product_id, exc_info=True
+            )
 
     def _key(self, suffix: str) -> str:
         return f"{self._config.product_prefix}:{suffix}"

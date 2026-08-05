@@ -1,25 +1,19 @@
-from sqlalchemy.ext.asyncio import AsyncSession
-
 from fastapi_email_password.application.dto.user import UserUpdateDto
-from fastapi_email_password.application.interfaces import UserCache, UserGateway
+from fastapi_email_password.application.interfaces import UserCacheReader, UserGateway
 from fastapi_email_password.domain.user import User
-from fastapi_email_password.infrastructure.gateways.invalidation import (
-    PostCommitInvalidator,
-)
 
 
 class CachedUserGateway(UserGateway):
-    def __init__(
-        self,
-        gateway: UserGateway,
-        cache: UserCache,
-        session: AsyncSession,
-    ) -> None:
+    """Read-through cache over the DB gateway.
+
+    Only ``read_by_id`` is cached. Writes delegate straight to the DB gateway;
+    invalidation is the interactor's job, done after the transaction commits
+    (see the cache invalidator interfaces).
+    """
+
+    def __init__(self, gateway: UserGateway, cache: UserCacheReader) -> None:
         self._gateway = gateway
         self._cache = cache
-        # Invalidate only once the interactor's transaction commits, so a
-        # concurrent reader cannot re-cache the pre-update row (see invalidation).
-        self._invalidator = PostCommitInvalidator(session, cache.delete)
 
     async def read_by_id(self, user_id: str) -> User | None:
         cached = await self._cache.get(user_id)
@@ -49,14 +43,10 @@ class CachedUserGateway(UserGateway):
         )
 
     async def update(self, user_id: str, dto: UserUpdateDto) -> User | None:
-        user = await self._gateway.update(user_id, dto)
-        self._invalidator.schedule(user_id)
-        return user
+        return await self._gateway.update(user_id, dto)
 
     async def set_photo_key(self, user_id: str, key: str | None) -> None:
         await self._gateway.set_photo_key(user_id, key)
-        self._invalidator.schedule(user_id)
 
     async def delete(self, user_id: str) -> None:
         await self._gateway.delete(user_id)
-        self._invalidator.schedule(user_id)

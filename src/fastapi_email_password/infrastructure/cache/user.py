@@ -1,9 +1,13 @@
+import logging
+
 from redis.asyncio import Redis
 
 from fastapi_email_password.application.interfaces.user_cache import UserCache
 from fastapi_email_password.config.cache import CacheConfig
 from fastapi_email_password.domain.user import User
 from fastapi_email_password.infrastructure.cache.schemas.user import UserCacheSchema
+
+logger = logging.getLogger(__name__)
 
 
 class RedisUserCache(UserCache):
@@ -35,7 +39,14 @@ class RedisUserCache(UserCache):
         )
 
     async def delete(self, user_id: str) -> None:
-        await self._redis.delete(self._key(user_id))
+        # Best-effort invalidation: a failed delete is bounded staleness (until
+        # TTL), never a failed request on an already-committed write.
+        try:
+            await self._redis.delete(self._key(user_id))
+        except Exception:
+            logger.warning(
+                "Cache invalidation failed for user %s", user_id, exc_info=True
+            )
 
     def _key(self, suffix: str) -> str:
         return f"{self._config.user_prefix}:{suffix}"

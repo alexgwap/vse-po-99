@@ -7,6 +7,7 @@ from fastapi_email_password.application.interfaces import (
     ProductReader,
     SessionStore,
     TransactionManager,
+    UserCacheInvalidator,
     UserDeleter,
     UserReader,
     UserUpdater,
@@ -36,8 +37,14 @@ class ListUsersInteractor:
 
 
 class UpdateUserProfileInteractor:
-    def __init__(self, updater: UserUpdater, trx: TransactionManager) -> None:
+    def __init__(
+        self,
+        updater: UserUpdater,
+        cache: UserCacheInvalidator,
+        trx: TransactionManager,
+    ) -> None:
         self._updater = updater
+        self._cache = cache
         self._trx = trx
 
     async def __call__(
@@ -54,6 +61,7 @@ class UpdateUserProfileInteractor:
         if user is None:
             raise UserNotFoundError()
         await self._trx.commit()
+        await self._cache.delete(caller_id)
         logger.info("Updated profile for user %s", caller_id)
         return user
 
@@ -66,6 +74,7 @@ class DeleteUserAccountInteractor:
         user_deleter: UserDeleter,
         remover: ObjectRemover,
         sessions: SessionStore,
+        cache: UserCacheInvalidator,
         trx: TransactionManager,
     ) -> None:
         self._user_reader = user_reader
@@ -73,6 +82,7 @@ class DeleteUserAccountInteractor:
         self._user_deleter = user_deleter
         self._remover = remover
         self._sessions = sessions
+        self._cache = cache
         self._trx = trx
 
     async def __call__(self, caller_id: str) -> None:
@@ -93,6 +103,7 @@ class DeleteUserAccountInteractor:
         revoked = await self._sessions.delete_all(caller_id)
         await self._user_deleter.delete(caller_id)
         await self._trx.commit()
+        await self._cache.delete(caller_id)
         logger.info(
             "Deleted account for user %s (revoked %d session(s))",
             caller_id,

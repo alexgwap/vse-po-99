@@ -21,6 +21,7 @@ from fastapi_email_password.application.errors import (
 from fastapi_email_password.application.interfaces import (
     ObjectReader,
     ObjectRemover,
+    ProductCacheInvalidator,
     ProductReader,
     ProductUpdater,
     PublicUrlBuilder,
@@ -28,6 +29,7 @@ from fastapi_email_password.application.interfaces import (
     TransactionManager,
     UploadIntentStore,
     UploadUrlIssuer,
+    UserCacheInvalidator,
     UserReader,
     UserUpdater,
     UUIDGenerator,
@@ -110,6 +112,8 @@ class CompletePhotoUploadInteractor:
         product_reader: ProductReader,
         user_updater: UserUpdater,
         product_updater: ProductUpdater,
+        user_cache: UserCacheInvalidator,
+        product_cache: ProductCacheInvalidator,
         remover: ObjectRemover,
         task_manager: TaskManager,
         trx: TransactionManager,
@@ -120,6 +124,8 @@ class CompletePhotoUploadInteractor:
         self._product_reader = product_reader
         self._user_updater = user_updater
         self._product_updater = product_updater
+        self._user_cache = user_cache
+        self._product_cache = product_cache
         self._remover = remover
         self._task_manager = task_manager
         self._trx = trx
@@ -162,9 +168,12 @@ class CompletePhotoUploadInteractor:
 
         if intent.owner_type is PhotoOwnerType.USER:
             await self._user_updater.set_photo_key(intent.owner_id, key)
+            await self._trx.commit()
+            await self._user_cache.delete(intent.owner_id)
         else:
             await self._product_updater.set_photo_key(intent.owner_id, key)
-        await self._trx.commit()
+            await self._trx.commit()
+            await self._product_cache.delete(intent.owner_id)
         logger.info(
             "Attached photo %s to %s owner %s",
             key,
@@ -204,6 +213,8 @@ class DeletePhotoInteractor:
         product_reader: ProductReader,
         user_updater: UserUpdater,
         product_updater: ProductUpdater,
+        user_cache: UserCacheInvalidator,
+        product_cache: ProductCacheInvalidator,
         remover: ObjectRemover,
         trx: TransactionManager,
     ) -> None:
@@ -211,6 +222,8 @@ class DeletePhotoInteractor:
         self._product_reader = product_reader
         self._user_updater = user_updater
         self._product_updater = product_updater
+        self._user_cache = user_cache
+        self._product_cache = product_cache
         self._remover = remover
         self._trx = trx
 
@@ -223,8 +236,11 @@ class DeletePhotoInteractor:
 
         if owner_type is PhotoOwnerType.USER:
             await self._user_updater.set_photo_key(owner_id, None)
+            await self._trx.commit()
+            await self._user_cache.delete(owner_id)
         else:
             await self._product_updater.set_photo_key(owner_id, None)
-        await self._trx.commit()
+            await self._trx.commit()
+            await self._product_cache.delete(owner_id)
         await self._remover.delete(photo_key)
         logger.info("Deleted photo for %s owner %s", owner_type.value, owner_id)

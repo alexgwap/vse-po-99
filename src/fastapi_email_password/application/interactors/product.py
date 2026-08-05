@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 
 from fastapi_email_password.application.errors import AccessDeniedError
 from fastapi_email_password.application.interfaces import (
+    ProductCacheInvalidator,
     ProductDeleter,
     ProductReader,
     ProductSaver,
@@ -68,10 +69,12 @@ class UpdateProductInteractor:
         self,
         reader: ProductReader,
         gateway: ProductUpdater,
+        cache: ProductCacheInvalidator,
         trx: TransactionManager,
     ) -> None:
         self._reader = reader
         self._gateway = gateway
+        self._cache = cache
         self._trx = trx
 
     async def __call__(
@@ -92,6 +95,7 @@ class UpdateProductInteractor:
         if product is None:
             return None
         await self._trx.commit()
+        await self._cache.delete(product_id)
         logger.info("Updated product %s", product_id)
         return product
 
@@ -101,10 +105,12 @@ class DeleteProductInteractor:
         self,
         reader: ProductReader,
         gateway: ProductDeleter,
+        cache: ProductCacheInvalidator,
         trx: TransactionManager,
     ) -> None:
         self._reader = reader
         self._gateway = gateway
+        self._cache = cache
         self._trx = trx
 
     async def __call__(self, product_id: str, caller_id: str) -> None:
@@ -121,4 +127,5 @@ class DeleteProductInteractor:
             raise AccessDeniedError()
         await self._gateway.delete(product_id)
         await self._trx.commit()
+        await self._cache.delete(product_id)
         logger.info("Deleted product %s", product_id)

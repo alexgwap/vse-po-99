@@ -4,9 +4,21 @@ if TYPE_CHECKING:
     from fastapi_email_password.domain.product import Product
 
 
-class ProductCache(Protocol):
+class ProductCacheReader(Protocol):
     async def get(self, product_id: str) -> Product | None: ...
 
     async def set(self, product: Product) -> None: ...
 
-    async def delete(self, product_id: str) -> None: ...
+
+class ProductCacheInvalidator(Protocol):
+    async def delete(self, product_id: str) -> None:
+        """Evict the cached product.
+
+        Best-effort: never raises. A failed delete is bounded staleness (until
+        TTL), not a failed request, so callers invalidate after commit without
+        wrapping.
+        """
+        ...
+
+
+class ProductCache(ProductCacheReader, ProductCacheInvalidator, Protocol): ...
