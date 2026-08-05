@@ -6,7 +6,7 @@ from pydantic import BaseModel, computed_field
 @final
 class AppConfig(BaseModel):
     debug: bool = False
-    behind_cf_tunnel: bool = True
+    behind_cf_tunnel: bool = False
     behind_nginx: bool = True
     app_base_url: str = "http://localhost:5173"
     api_base_url: str = "http://localhost:8000"

@@ -12,7 +12,7 @@ from pydantic import (
 
 @final
 class PostgresConfig(BaseModel):
-    host: str = "localhost"
+    host: str = "postgres"
     db: str = "fastapi_app"
     user: str = "postgres"
     password: SecretStr = SecretStr("postgres")

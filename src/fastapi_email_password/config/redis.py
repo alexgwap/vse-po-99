@@ -5,7 +5,7 @@ from pydantic import BaseModel, Field, PositiveInt, RedisDsn, SecretStr, compute
 
 @final
 class RedisConfig(BaseModel):
-    host: str = "localhost"
+    host: str = "redis"
     port: Annotated[int, Field(gt=0, le=65535)] = 6379
     password: SecretStr | None = None
     default_db: PositiveInt = 0

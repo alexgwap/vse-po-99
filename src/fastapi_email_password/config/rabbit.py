@@ -5,7 +5,7 @@ from pydantic import AmqpDsn, BaseModel, Field, SecretStr, computed_field
 
 @final
 class RabbitConfig(BaseModel):
-    host: str = "localhost"
+    host: str = "rabbitmq"
     port: Annotated[int, Field(gt=0, le=65535)] = 5672
     user: str = "guest"
     password: SecretStr = SecretStr("guest")

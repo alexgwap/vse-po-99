@@ -2,7 +2,7 @@ from pydantic import BaseModel, HttpUrl, PositiveInt, SecretStr, computed_field
 
 
 class S3Config(BaseModel):
-    endpoint_url: HttpUrl = HttpUrl("http://localhost:9000")
+    endpoint_url: HttpUrl = HttpUrl("http://minio:9000")
     region: str = "us-east-1"
     bucket: str = "photos"
     access_key: SecretStr = SecretStr("minioadmin")
