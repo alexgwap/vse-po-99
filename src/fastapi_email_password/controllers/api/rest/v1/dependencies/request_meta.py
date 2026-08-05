@@ -14,8 +14,12 @@ def get_ip(request: Request, settings: FromDishka[Settings]) -> str:
     elif settings.app.behind_nginx:
         ip = request.headers.get("X-Real-IP")
     else:
-        client = request.client
-        ip = client.host if client else None
+        ip = None
+
+    # Fall back to the direct socket peer when the trusted proxy header is
+    # absent (e.g. hitting the backend directly instead of through nginx).
+    if ip is None and (client := request.client) is not None:
+        ip = client.host
 
     if ip is None:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
