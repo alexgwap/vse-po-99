@@ -2,16 +2,8 @@ services:
   backend: &app
     image: myapp:latest
     build: .
-    environment: &app-env
-      FEP__POSTGRES__HOST: postgres
-      FEP__RABBIT__HOST: rabbitmq
-      FEP__REDIS__HOST: redis
-      FEP__POSTGRES__PASSWORD: ${POSTGRES_PASSWORD:-postgres}
-      FEP__RESEND__API_KEY: ${RESEND_API_KEY:?RESEND_API_KEY is required}
-      FEP__S3__ENDPOINT_URL: http://minio:9000
-      FEP__S3__ACCESS_KEY: ${MINIO_ROOT_USER:-minioadmin}
-      FEP__S3__SECRET_KEY: ${MINIO_ROOT_PASSWORD:-minioadmin}
-      FEP__S3__BUCKET: photos
+    env_file:
+      - .env
     ports:
       - "8000:8000"
     depends_on:
@@ -92,9 +84,6 @@ services:
   minio:
     image: minio/minio:latest
     command: server /data --console-address ":9001"
-    environment:
-      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
-      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
     ports:
       - "9000:9000"
       - "9001:9001"
