@@ -1,15 +1,3 @@
-"""Request/correlation-id propagation for logging.
-
-The id lives in a :class:`contextvars.ContextVar`, so it survives across
-``await`` points within a single request/task and is naturally isolated
-between concurrent ones. A logging filter stamps it onto every record; the
-value defaults to ``"-"`` so records emitted outside any request (startup,
-worker boot) still format cleanly instead of raising ``ValueError`` on the
-``%(request_id)s`` placeholder.
-"""
-
-from __future__ import annotations
-
 import logging
 from contextvars import ContextVar, Token
 

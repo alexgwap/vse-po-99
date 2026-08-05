@@ -1,18 +1,7 @@
-"""JSON log formatter for structured (production) output.
-
-Emits one JSON object per line to stdout so a log shipper can parse it
-directly. Any ``extra={...}`` fields passed to a log call are merged in as
-top-level keys, while the noisy standard ``LogRecord`` attributes are dropped.
-"""
-
-from __future__ import annotations
-
 import datetime as dt
 import json
 import logging
 
-# Standard LogRecord attributes we never want echoed verbatim into the JSON
-# payload; anything else on the record is treated as caller-supplied `extra`.
 _RESERVED = frozenset(
     {
         "args",
