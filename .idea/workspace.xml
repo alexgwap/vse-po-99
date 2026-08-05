@@ -5,127 +5,18 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="278824cf-1d4b-4848-97c5-d21b274598b3" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/src/fastapi_email_password/application/interfaces/product_cache.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/fastapi_email_password/application/interfaces/user_cache.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/fastapi_email_password/config/cache.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/fastapi_email_password/controllers/api/rest/v1/dependencies/pagination.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/fastapi_email_password/controllers/api/rest/v1/dependencies/request_meta.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/fastapi_email_password/controllers/api/rest/v1/schemas/pagination.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/fastapi_email_password/infrastructure/cache/__init__.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/fastapi_email_password/infrastructure/cache/product.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/fastapi_email_password/infrastructure/cache/schemas/__init__.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/fastapi_email_password/infrastructure/cache/schemas/product.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/fastapi_email_password/infrastructure/cache/schemas/user.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/fastapi_email_password/infrastructure/cache/user.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/fastapi_email_password/infrastructure/gateways/__init__.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/fastapi_email_password/infrastructure/gateways/cached_product.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/fastapi_email_password/infrastructure/gateways/cached_user.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/MypyPlugin.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/fastapi-email-password.iml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/inspectionProfiles/profiles_settings.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/modules.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/pyLspTools.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/pyProjectModel.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/pyTypeEngine.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/ruff.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/vcs.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Dockerfile" beforeDir="false" afterPath="$PROJECT_DIR$/Dockerfile" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/docker-compose.yml" beforeDir="false" afterPath="$PROJECT_DIR$/docker-compose.yml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/pyproject.toml" beforeDir="false" afterPath="$PROJECT_DIR$/pyproject.toml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/application/dto/user.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/fastapi_email_password/application/dto/user.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/application/interactors/photo.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/fastapi_email_password/application/interactors/photo.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/application/interactors/product.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/fastapi_email_password/application/interactors/product.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/application/interactors/user.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/fastapi_email_password/application/interactors/user.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/application/interfaces/__init__.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/fastapi_email_password/application/interfaces/__init__.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/application/interfaces/product_gateway.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/fastapi_email_password/application/interfaces/product_gateway.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/application/interfaces/user_gateway.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/fastapi_email_password/application/interfaces/user_gateway.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/application/services/__init__.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/application/services/auth.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.env.example" beforeDir="false" afterPath="$PROJECT_DIR$/.env.example" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/CLAUDE.md" beforeDir="false" afterPath="$PROJECT_DIR$/CLAUDE.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/docker-compose.dev.yml" beforeDir="false" afterPath="$PROJECT_DIR$/docker-compose.dev.yml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/config/app.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/fastapi_email_password/config/app.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/config/auth.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/fastapi_email_password/config/auth.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/config/ioc/__init__.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/config/ioc/di.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/config/ioc/providers.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/config/logging.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/fastapi_email_password/config/logging.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/config/password.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/fastapi_email_password/config/password.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/config/postgres.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/fastapi_email_password/config/postgres.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/config/rabbit.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/fastapi_email_password/config/rabbit.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/config/redis.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/fastapi_email_password/config/redis.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/config/resend.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/fastapi_email_password/config/resend.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/config/settings.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/fastapi_email_password/config/settings.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/controllers/api/rest/v1/exception_handlers.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/fastapi_email_password/controllers/api/rest/v1/exception_handlers.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/controllers/api/rest/v1/routers/product.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/fastapi_email_password/controllers/api/rest/v1/routers/product.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/controllers/api/rest/v1/routers/user.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/fastapi_email_password/controllers/api/rest/v1/routers/user.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/controllers/api/rest/v1/schemas/user.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/fastapi_email_password/controllers/api/rest/v1/schemas/user.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/domain/user.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/fastapi_email_password/domain/user.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/infra/__init__.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/infra/auth/__init__.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/infra/auth/password/__init__.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/infra/auth/password/hasher.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/infra/auth/password/validator.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/infra/auth/session/__init__.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/infra/auth/session/repo.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/infra/auth/session/scripts.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/infra/auth/session/signer.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/infra/auth/twofa/__init__.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/infra/auth/twofa/code.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/infra/auth/twofa/scripts.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/infra/db/__init__.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/infra/db/mappers/__init__.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/infra/db/mappers/user.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/infra/db/models/__init__.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/infra/db/models/base.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/infra/db/models/user.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/infra/db/repos/__init__.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/infra/db/repos/user.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/infra/email/__init__.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/infra/email/client.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/infra/email/errors.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/infra/email/models.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/infra/email/resend.yaml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/infra/email/webhooks.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/infra/rate_limiting/__init__.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/infra/rate_limiting/rate_limiter.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/infra/rate_limiting/scripts.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/infra/tasks/__init__.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/infra/tasks/broker.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/infra/tasks/email.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/infra/tasks/manager.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/infra/tasks/worker.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/infra/token/__init__.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/infra/token/one_time.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/infrastructure/db/gateways/product.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/fastapi_email_password/infrastructure/db/gateways/product.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/infrastructure/db/gateways/user.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/fastapi_email_password/infrastructure/db/gateways/user.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/ioc/di.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/fastapi_email_password/ioc/di.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/ioc/providers.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/fastapi_email_password/ioc/providers.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/main.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/fastapi_email_password/main.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/presentation/__init__.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/presentation/api/__init__.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/presentation/api/rest/__init__.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/presentation/api/rest/v1/__init__.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/presentation/api/rest/v1/dependencies/__init__.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/presentation/api/rest/v1/dependencies/auth.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/presentation/api/rest/v1/dependencies/get_ip.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/presentation/api/rest/v1/dependencies/get_user_agent.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/presentation/api/rest/v1/dependencies/rate_limit.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/presentation/api/rest/v1/exception_handlers.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/presentation/api/rest/v1/mappers/__init__.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/presentation/api/rest/v1/router.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/presentation/api/rest/v1/routers/__init__.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/presentation/api/rest/v1/routers/auth.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/presentation/api/rest/v1/schemas/__init__.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/presentation/api/rest/v1/schemas/auth.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/tests/infra/__init__.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/tests/infra/email/__init__.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/tests/infra/email/test_client.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/tests/infra/email/test_config.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/tests/infra/email/test_errors.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/tests/infra/email/test_models.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/tests/infra/email/test_public_api.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/tests/infra/email/test_webhooks.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/uv.lock" beforeDir="false" afterPath="$PROJECT_DIR$/uv.lock" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/config/s3.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/fastapi_email_password/config/s3.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/controllers/api/rest/v1/dependencies/request_meta.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/fastapi_email_password/controllers/api/rest/v1/dependencies/request_meta.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/infrastructure/logging/context.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/fastapi_email_password/infrastructure/logging/context.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/fastapi_email_password/infrastructure/logging/json_formatter.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/fastapi_email_password/infrastructure/logging/json_formatter.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -133,7 +24,7 @@
     <option name="LAST_RESOLUTION" value="IGNORE" />
   </component>
   <component name="EmbeddingIndexingInfo">
-    <option name="cachedIndexableFilesCount" value="148" />
+    <option name="cachedIndexableFilesCount" value="172" />
   </component>
   <component name="FileTemplateManagerImpl">
     <option name="RECENT_TEMPLATES">
@@ -156,61 +47,61 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="6.883236212738504E-11" />
-      <entry key="MS500" value="0.027363791548443914" />
-      <entry key="S2" value="1.9898978113916153" />
-      <entry key="S5" value="4.896538640456839" />
-      <entry key="S10" value="6.649656409401599" />
-      <entry key="S30" value="8.385344297386814" />
-      <entry key="S60" value="9.060072325169818" />
-      <entry key="M2" value="9.488114726248897" />
-      <entry key="M5" value="10.363740932969577" />
-      <entry key="M10" value="13.950040286054202" />
-      <entry key="M15" value="18.606998203742776" />
-      <entry key="M30" value="34.22644746805583" />
-      <entry key="H1" value="66.76286085892603" />
-      <entry key="H2" value="126.9078510801903" />
-      <entry key="H4" value="244.10967439179805" />
-      <entry key="D1" value="1457.1770372658227" />
-      <entry key="W1" value="2625.48296060029" />
+      <entry key="MS100" value="2.3778215932022078E-5" />
+      <entry key="MS500" value="0.11891478454147489" />
+      <entry key="S2" value="0.587274199970052" />
+      <entry key="S5" value="0.8354207969210722" />
+      <entry key="S10" value="1.1353212393691212" />
+      <entry key="S30" value="2.263569654640832" />
+      <entry key="S60" value="5.635379317525652" />
+      <entry key="M2" value="15.021767243035157" />
+      <entry key="M5" value="32.14547930386114" />
+      <entry key="M10" value="45.248859874352384" />
+      <entry key="M15" value="53.6135501405808" />
+      <entry key="M30" value="72.9773450079417" />
+      <entry key="H1" value="107.31036968077822" />
+      <entry key="H2" value="169.01467998083035" />
+      <entry key="H4" value="287.23949954796814" />
+      <entry key="D1" value="1500.7341523359653" />
+      <entry key="W1" value="2681.24884280189" />
     </decayedCancelled>
     <decayedSelected>
-      <entry key="MS100" value="1.0" />
-      <entry key="MS500" value="1.0" />
-      <entry key="S2" value="1.0" />
-      <entry key="S5" value="1.0" />
-      <entry key="S10" value="1.0" />
-      <entry key="S30" value="1.0000000000000002" />
-      <entry key="S60" value="1.0000000132504223" />
-      <entry key="M2" value="1.000117843197609" />
-      <entry key="M5" value="1.0356951597298052" />
-      <entry key="M10" value="1.3294555727659065" />
-      <entry key="M15" value="1.8816523540605732" />
-      <entry key="M30" value="4.79245694830051" />
-      <entry key="H1" value="12.534349796829016" />
-      <entry key="H2" value="25.83510311006007" />
-      <entry key="H4" value="45.19326003746286" />
-      <entry key="D1" value="192.62128611028177" />
-      <entry key="W1" value="326.45392752506405" />
+      <entry key="MS100" value="1.0000000001776799" />
+      <entry key="MS500" value="1.0112183164892456" />
+      <entry key="S2" value="1.3254482360817599" />
+      <entry key="S5" value="1.6382667027201896" />
+      <entry key="S10" value="1.8026280352637154" />
+      <entry key="S30" value="2.0854892286521176" />
+      <entry key="S60" value="2.408279782619359" />
+      <entry key="M2" value="2.836439005889169" />
+      <entry key="M5" value="3.4946662781735687" />
+      <entry key="M10" value="4.312161156254383" />
+      <entry key="M15" value="5.079416599391217" />
+      <entry key="M30" value="7.836365073993866" />
+      <entry key="H1" value="15.035535712207656" />
+      <entry key="H2" value="28.29201960154452" />
+      <entry key="H4" value="48.10041521687995" />
+      <entry key="D1" value="196.44399149350258" />
+      <entry key="W1" value="331.9267299017103" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="3.316458334372711E-5" />
-      <entry key="MS500" value="0.15420405550801938" />
-      <entry key="S2" value="2.582135248755847" />
-      <entry key="S5" value="5.705421431142807" />
-      <entry key="S10" value="7.548460342048491" />
-      <entry key="S30" value="9.350187033856631" />
-      <entry key="S60" value="10.042283447671881" />
-      <entry key="M2" value="10.479278421607455" />
-      <entry key="M5" value="11.395661704022396" />
-      <entry key="M10" value="15.276727413503892" />
-      <entry key="M15" value="20.4853536311578" />
-      <entry key="M30" value="39.01261343241596" />
-      <entry key="H1" value="79.28727364433223" />
-      <entry key="H2" value="152.7312556123437" />
-      <entry key="H4" value="289.29106514417634" />
-      <entry key="D1" value="1649.7857794691022" />
-      <entry key="W1" value="2951.9335703898755" />
+      <entry key="MS100" value="0.042689129558409485" />
+      <entry key="MS500" value="0.5868613403399658" />
+      <entry key="S2" value="1.5635071859690093" />
+      <entry key="S5" value="2.267548211504756" />
+      <entry key="S10" value="2.817690562966386" />
+      <entry key="S30" value="4.299273821339526" />
+      <entry key="S60" value="8.01324045149546" />
+      <entry key="M2" value="17.839261204897948" />
+      <entry key="M5" value="35.63010165535508" />
+      <entry key="M10" value="49.554274573081166" />
+      <entry key="M15" value="58.68715234127116" />
+      <entry key="M30" value="80.80726125560531" />
+      <entry key="H1" value="122.33677516677155" />
+      <entry key="H2" value="197.29566044215704" />
+      <entry key="H4" value="335.32839883384804" />
+      <entry key="D1" value="1697.1656681895229" />
+      <entry key="W1" value="3013.1722499733164" />
     </decayedShown>
   </component>
   <component name="OptimizeOnSaveOptions">
@@ -228,32 +119,32 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "ModuleVcsDetector.initialDetectionPerformed": "true",
-    "RunOnceActivity.MCP Project settings loaded": "true",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
-    "SHARE_PROJECT_CONFIGURATION_FILES": "true",
-    "codeWithMe.voiceChat.enabledByDefault": "false",
-    "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1": "true",
-    "git-widget-placeholder": "logging-and-review",
-    "junie.onboarding.icon.badge.shown": "true",
-    "node.js.detected.package.eslint": "true",
-    "node.js.detected.package.jshint": "true",
-    "node.js.detected.package.tslint": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.jshint": "",
-    "node.js.selected.package.tslint": "(autodetect)",
-    "nodejs_package_manager_path": "npm",
-    "python.lsp.tool.dont.ask.Ruff": "true",
-    "python.lsp.tool.dont.ask.ty": "true",
-    "settings.editor.selected.configurable": "python.external.tools.group.settings",
-    "to.speed.mode.migration.done": "true"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.MCP Project settings loaded&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
+    &quot;SHARE_PROJECT_CONFIGURATION_FILES&quot;: &quot;true&quot;,
+    &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,
+    &quot;com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
+    &quot;junie.onboarding.icon.badge.shown&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.jshint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.jshint&quot;: &quot;&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;python.lsp.tool.dont.ask.Ruff&quot;: &quot;true&quot;,
+    &quot;python.lsp.tool.dont.ask.ty&quot;: &quot;true&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;python.external.tools.group.settings&quot;,
+    &quot;to.speed.mode.migration.done&quot;: &quot;true&quot;
   }
-}]]></component>
+}</component>
   <component name="RecentsManager">
     <key name="MoveFile.RECENT_KEYS">
       <recent name="$PROJECT_DIR$/src/fastapi_email_password/infra/db" />
@@ -282,5 +173,15 @@
   </component>
   <component name="TypeScriptGeneratedFilesManager">
     <option name="version" value="3" />
+  </component>
+  <component name="XDebuggerManager">
+    <breakpoint-manager>
+      <breakpoints>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/src/fastapi_email_password/controllers/api/rest/v1/dependencies/request_meta.py</url>
+          <option name="timeStamp" value="1" />
+        </line-breakpoint>
+      </breakpoints>
+    </breakpoint-manager>
   </component>
 </project>
