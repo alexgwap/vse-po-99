@@ -51,7 +51,8 @@ get/set boilerplate across every read path and drop caching on the internal
 
 Split `UserCache` / `ProductCache` into a read role and an invalidation role,
 mirroring the existing `UserReader`/`UserSaver`/... split. Combined protocols
-remain for the Redis implementations.
+remain for the Redis implementations. The invalidator's `delete` is documented
+as **best-effort, never raises** — that is its whole contract (see §3).
 
 `application/interfaces/user_cache.py`:
 
@@ -61,7 +62,10 @@ class UserCacheReader(Protocol):
     async def set(self, user: User) -> None: ...
 
 class UserCacheInvalidator(Protocol):
-    async def delete(self, user_id: str) -> None: ...
+    async def delete(self, user_id: str) -> None:
+        """Evict the cached user. Best-effort: never raises. A failed delete
+        is bounded staleness (until TTL), not a failed request."""
+        ...
 
 class UserCache(UserCacheReader, UserCacheInvalidator, Protocol): ...
 ```
@@ -105,35 +109,32 @@ class CachedUserGateway(UserGateway):
 
 Same for `CachedProductGateway`.
 
-### 3. Best-effort invalidation helper
+### 3. Best-effort semantics live in the adapter
 
-A single awaited helper keeps interactors readable and preserves swallow+log
-semantics without repeating try/except at ~7 call sites. Lives in the
-application layer (interactors already `import logging`):
+No orphan helper. The swallow+log belongs in the Redis adapter's `delete`,
+because `delete` is *only* ever used for invalidation — best-effort is the whole
+meaning of the operation, and owning its own failure resilience is the adapter's
+job. Interactors just call the port: `await self._cache.delete(id)`.
 
-`application/interactors/_cache.py` (new):
+`RedisUserCache.delete` (and `RedisProductCache.delete`):
 
 ```python
-import logging
-from collections.abc import Awaitable, Callable
-
-logger = logging.getLogger(__name__)
-
-async def evict(delete: Callable[[str], Awaitable[None]], entity_id: str) -> None:
-    """Best-effort cache invalidation. Never raises: a failed delete is
-    bounded staleness (until TTL), not a failed request."""
+async def delete(self, user_id: str) -> None:
     try:
-        await delete(entity_id)
+        await self._redis.delete(self._key(user_id))
     except Exception:
-        logger.warning("Cache invalidation failed for %s", entity_id, exc_info=True)
+        logger.warning(
+            "Cache invalidation failed for %s", user_id, exc_info=True
+        )
 ```
 
-Interactors call `await evict(self._cache.delete, entity_id)` after commit.
+The `*CacheInvalidator` protocol docstring (§1) states the best-effort contract,
+so every caller can rely on it without wrapping.
 
 ### 4. Invalidate in interactors (after commit)
 
-Inject the relevant `*CacheInvalidator` and call `evict` immediately after
-`await self._trx.commit()`:
+Inject the relevant `*CacheInvalidator` and call `self._cache.delete(id)`
+immediately after `await self._trx.commit()`:
 
 | Interactor | File | Invalidate |
 | --- | --- | --- |
@@ -150,8 +151,9 @@ Inject the relevant `*CacheInvalidator` and call `evict` immediately after
 
 Ordering within a request is safe: an interactor's own `read_by_id` (e.g. the
 ownership check in `UpdateProductInteractor`) may populate the cache with the
-old row, but the post-commit `evict` removes it. Cross-request the delete-after-
-commit ordering is exactly what prevents a concurrent reader's stale re-cache.
+old row, but the post-commit `delete` removes it. Cross-request the delete-
+after-commit ordering is exactly what prevents a concurrent reader's stale
+re-cache.
 
 ### 5. DI wiring
 
@@ -175,7 +177,7 @@ commit ordering is exactly what prevents a concurrent reader's stale re-cache.
 UpdateUserProfileInteractor.__call__
   updater.update(id, dto)          # CachedUserGateway -> DB (no cache touch)
   trx.commit()                     # session commits
-  evict(cache.delete, id)          # awaited, best-effort delete of stale key
+  cache.delete(id)                 # awaited port call, best-effort (adapter swallows)
 ```
 
 ```
@@ -185,9 +187,9 @@ GetUserProfileInteractor.__call__
 
 ## Error handling
 
-- `evict` swallows and logs any delete exception (bounded staleness, never a
-  500 on an already-committed write). Matches today's `_safe_delete`.
-- Commit failures propagate as before (they happen before `evict`, so no
+- The adapter's `delete` swallows and logs any exception (bounded staleness,
+  never a 500 on an already-committed write). Matches today's `_safe_delete`.
+- Commit failures propagate as before (they happen before `delete`, so no
   invalidation runs on a failed write).
 
 ## Testing
@@ -195,7 +197,8 @@ GetUserProfileInteractor.__call__
 `tests/` is currently empty (old `test_cache_invalidation.py` is staged for
 deletion). New tests:
 
-- `evict` swallows a raising `delete` and logs; forwards the id on success.
+- `RedisUserCache.delete` / `RedisProductCache.delete` swallow a raising redis
+  client and log; delete the right key on success.
 - Slim `CachedUserGateway` / `CachedProductGateway`: `read_by_id` caches on
   miss, returns cached on hit; write methods delegate and do **not** touch the
   cache (fake cache records calls).
@@ -209,7 +212,8 @@ deletion). New tests:
 - `application/interfaces/user_cache.py` — split into reader/invalidator/combined
 - `application/interfaces/product_cache.py` — same
 - `application/interfaces/__init__.py` — re-export + `__all__`
-- `application/interactors/_cache.py` — **new** `evict` helper
+- `infrastructure/cache/user.py` / `infrastructure/cache/product.py` — best-effort
+  swallow+log in `delete`
 - `application/interactors/user.py` — invalidate after commit
 - `application/interactors/product.py` — invalidate after commit
 - `application/interactors/photo.py` — invalidate after commit (both caches)
