@@ -1,0 +1,94 @@
+{
+    admin 127.0.0.1:2019
+    # TLS uses the mounted origin certificate and is not provisioned by ACME.
+    auto_https off
+    persist_config off
+    grace_period 30s
+
+    servers :8443 {
+       protocols h1 h2
+       strict_sni_host on
+       trusted_proxies static {$CLOUDFLARE_PROXY_IPS}
+       trusted_proxies_strict
+       client_ip_headers CF-Connecting-IP
+       max_header_size 32KiB
+       timeouts {
+          read_header 10s
+          read_body 30s
+          # Longer than Cloudflare's 900s idle timeout, so CF closes first.
+          idle 16m
+       }
+    }
+
+    log default {
+       format filter {
+          wrap json
+          fields {
+             # Keep the path for debugging, drop the query string.
+             request>uri regexp "\?.*" ""
+             request>headers delete
+             resp_headers delete
+             request>remote_ip ip_mask 24 48
+             request>client_ip ip_mask 24 48
+          }
+       }
+    }
+}
+
+https://{$API_HOST:app-sushi.fastmake.dev}:8443 {
+    tls /run/caddy-tls/origin.pem /run/caddy-tls/origin.key {
+       client_auth {
+          mode require_and_verify
+          trust_pool file /run/caddy-tls/aop-ca.pem
+       }
+    }
+
+    log
+    header {
+       -Server
+       Strict-Transport-Security "max-age=31536000"
+       X-Content-Type-Options nosniff
+       X-Frame-Options DENY
+       Referrer-Policy no-referrer
+       defer
+    }
+    # Default only: a Cache-Control set by the app wins.
+    # No "no-transform" here, so Cloudflare can compress responses.
+    header ?Cache-Control "private, no-store"
+
+    @outside_cloudflare not remote_ip {$CLOUDFLARE_PROXY_IPS}
+    @api path /api/v1 /api/v1/*
+    route {
+       respond @outside_cloudflare 403
+       handle @api {
+          request_body {
+             max_size 6MiB
+          }
+          # Caddy flushes text/event-stream automatically. Leave the stream writable.
+          reverse_proxy backend:8000 {
+             header_up X-Forwarded-For {client_ip}
+             header_up X-Forwarded-Proto https
+             header_up -Forwarded
+             header_up -X-Real-IP
+             header_up -CF-Connecting-IP
+             header_up -True-Client-IP
+             stream_close_delay 20s
+             transport http {
+                dial_timeout 3s
+                response_header_timeout 30s
+                # Shorter than Uvicorn's 5s keep-alive, to avoid reusing a closing socket.
+                keepalive 4s
+                compression off
+             }
+          }
+       }
+       handle {
+          respond 404
+       }
+    }
+}
+
+http://:9001 {
+    bind 127.0.0.1
+    respond /healthz 200
+}

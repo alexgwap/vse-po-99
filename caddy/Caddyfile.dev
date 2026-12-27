@@ -1,0 +1,16 @@
+{
+	admin off
+	auto_https off
+}
+
+:80 {
+	request_body {
+		max_size 6MiB
+	}
+	reverse_proxy backend:8000 {
+		header_up X-Forwarded-For {remote_host}
+		header_up X-Forwarded-Proto http
+		header_up -X-Real-IP
+		header_up -CF-Connecting-IP
+	}
+}

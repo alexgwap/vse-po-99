@@ -1,0 +1,83 @@
+# Network-level tests. Combine with docker-compose.test.yml under a disposable project.
+x-backend: &backend
+  image: ${E2E_APP_IMAGE:-vse-po-99-e2e:local}
+  environment: &backend-env
+    VSE_PO_99__APP__APP_BASE_URL: http://shop.example.org
+    VSE_PO_99__APP__API_BASE_URL: http://api.example.org
+    VSE_PO_99__SESSION__COOKIE_SECURE: "false"
+    VSE_PO_99__POSTGRES__HOST: pg
+    VSE_PO_99__POSTGRES__DB: vse_po_99_test
+    VSE_PO_99__POSTGRES__USER: vse_po_99
+    VSE_PO_99__POSTGRES__PASSWORD: runtime_test_only
+    VSE_PO_99__REDIS__HOST: redis
+    VSE_PO_99__REDIS__PASSWORD: ${TEST_REDIS_PASSWORD:-local_test_only}
+    VSE_PO_99__RABBIT__HOST: rabbit
+    VSE_PO_99__RESEND__LOCAL_MAILBOX: "true"
+    VSE_PO_99__RESEND__SENDER: shop@example.org
+    VSE_PO_99__S3__ENDPOINT_URL: http://moto:5000
+    VSE_PO_99__S3__PUBLIC_ORIGIN: http://media.example.org
+    VSE_PO_99__S3__REGION: us-east-1
+    VSE_PO_99__S3__BUCKET: photos
+  depends_on:
+    pg: {condition: service_healthy}
+    redis: {condition: service_healthy}
+    rabbit: {condition: service_healthy}
+    grants: {condition: service_completed_successfully}
+    bucket: {condition: service_completed_successfully}
+
+services:
+  backend: *backend
+  backend-second:
+    <<: *backend
+    ports: ["127.0.0.1::8000"]
+    networks: [default, edge]
+  worker:
+    <<: *backend
+    command: [taskiq, worker, --workers, "1", "vse_po_99.infrastructure.tasks.worker:broker"]
+  scheduler:
+    <<: *backend
+    command: [taskiq, scheduler, "vse_po_99.infrastructure.tasks.worker:scheduler"]
+  migrator:
+    image: ${E2E_APP_IMAGE:-vse-po-99-e2e:local}
+    environment:
+      <<: *backend-env
+      VSE_PO_99__POSTGRES__USER: postgres
+      VSE_PO_99__POSTGRES__PASSWORD: local_test_only
+    command: [alembic, upgrade, head]
+    depends_on:
+      pg: {condition: service_healthy}
+  grants:
+    image: postgres:18.7-alpine3.25@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+    environment:
+      TZ: UTC
+      PGPASSWORD: local_test_only
+      VSE_PO_99_RUNTIME_PASSWORD: runtime_test_only
+    volumes: ["./scripts/grants.sql:/grants.sql:ro"]
+    command: [psql, -h, pg, -U, postgres, -d, vse_po_99_test, -f, /grants.sql]
+    depends_on:
+      migrator: {condition: service_completed_successfully}
+  caddy:
+    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    ports: ["127.0.0.1::80"]
+    volumes: ["./caddy/Caddyfile.dev:/etc/caddy/Caddyfile:ro"]
+    networks: [default, edge]
+    depends_on: [backend]
+  redis:
+    networks: [default, edge]
+  moto:
+    image: motoserver/moto:5.1.18@sha256:c99ea4ab0881e1d95af5601c2cd42ef4dac15eefdf6597532c59d9631068818a
+    environment:
+      TZ: UTC
+      S3_IGNORE_SUBDOMAIN_BUCKETNAME: "true"
+    ports: ["127.0.0.1::5000"]
+    networks: [default, edge]
+  bucket:
+    image: python:3.14.5-slim-bookworm@sha256:a9bee15510a364124aa24692899d269835683b883de42f7ebec8c293cf679ccb
+    depends_on: [moto]
+    volumes: ["./scripts/create_moto_bucket.py:/create_moto_bucket.py:ro"]
+    command: [python, /create_moto_bucket.py]
+
+networks:
+  default:
+    internal: true
+  edge: {}

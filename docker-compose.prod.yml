@@ -1,0 +1,291 @@
+name: ${PROD_PROJECT_NAME:-vse-po-99}
+
+x-service: &service
+  restart: unless-stopped
+  logging:
+    driver: local
+    options:
+      max-size: ${LOG_MAX_SIZE:-10m}
+      max-file: "${LOG_MAX_FILES:-3}"
+
+x-app-image: &app-image
+  image: ${APP_IMAGE:-vse-po-99:prod}
+  build: .
+  pull_policy: ${APP_PULL_POLICY:-build}
+  init: true
+
+x-pg-client: &pg-client
+  VSE_PO_99__POSTGRES__HOST: postgres
+  VSE_PO_99__POSTGRES__DB: ${VSE_PO_99__POSTGRES__DB:-vse_po_99}
+
+x-app: &app
+  <<: [*app-image, *service]
+  stop_grace_period: 40s
+  read_only: true
+  tmpfs: ["/tmp:size=64m,mode=1777"]
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  environment:
+    <<: *pg-client
+    VSE_PO_99__POSTGRES__USER: ${VSE_PO_99__POSTGRES__USER:-vse_po_99}
+    VSE_PO_99__POSTGRES__PASSWORD: ${VSE_PO_99__POSTGRES__PASSWORD:?required}
+    VSE_PO_99__POSTGRES__POOL_SIZE: ${VSE_PO_99__POSTGRES__POOL_SIZE:-5}
+    VSE_PO_99__POSTGRES__MAX_OVERFLOW: ${VSE_PO_99__POSTGRES__MAX_OVERFLOW:-3}
+    VSE_PO_99__REDIS__PASSWORD: ${VSE_PO_99__REDIS__PASSWORD:?required}
+    VSE_PO_99__RABBIT__USER: ${VSE_PO_99__RABBIT__USER:-vse_po_99}
+    VSE_PO_99__RABBIT__PASSWORD: ${VSE_PO_99__RABBIT__PASSWORD:?required}
+    VSE_PO_99__RABBIT__VHOST: ${VSE_PO_99__RABBIT__VHOST:-/}
+    VSE_PO_99__SESSION__COOKIE_SECURE: "true"
+    VSE_PO_99__SESSION__SECRET_KEY: ${VSE_PO_99__SESSION__SECRET_KEY:?required}
+    VSE_PO_99__PASSWORD__PEPPER: ${VSE_PO_99__PASSWORD__PEPPER:?required}
+    VSE_PO_99__RESEND__LOCAL_MAILBOX: "false"
+    VSE_PO_99__RESEND__API_KEY: ${VSE_PO_99__RESEND__API_KEY:?required}
+    VSE_PO_99__RESEND__SENDER: ${VSE_PO_99__RESEND__SENDER:?required}
+    VSE_PO_99__S3__ENDPOINT_URL: ${VSE_PO_99__S3__ENDPOINT_URL:?required}
+    VSE_PO_99__S3__REGION: ${VSE_PO_99__S3__REGION:-auto}
+    VSE_PO_99__S3__PUBLIC_ORIGIN: ${VSE_PO_99__S3__PUBLIC_ORIGIN:?required}
+    VSE_PO_99__S3__BUCKET: ${VSE_PO_99__S3__BUCKET:?required}
+    VSE_PO_99__S3__ACCESS_KEY: ${VSE_PO_99__S3__ACCESS_KEY:?required}
+    VSE_PO_99__S3__SECRET_KEY: ${VSE_PO_99__S3__SECRET_KEY:?required}
+    VSE_PO_99__APP__APP_BASE_URL: ${VSE_PO_99__APP__APP_BASE_URL:?required}
+    VSE_PO_99__APP__API_BASE_URL: ${VSE_PO_99__APP__API_BASE_URL:-https://${API_HOST:-app-sushi.fastmake.dev}}
+    VSE_PO_99__APP__CORS_EXTRA_ORIGINS: ${VSE_PO_99__APP__CORS_EXTRA_ORIGINS:-[]}
+    VSE_PO_99__APP__TRUSTED_PROXY_IPS: '["${CADDY_PROXY_IP:-172.30.99.2}"]'
+    VSE_PO_99__APP__ADMIN_API_PREFIX: ${VSE_PO_99__APP__ADMIN_API_PREFIX:-/admin}
+    VSE_PO_99__APP__STAFF_API_PREFIX: ${VSE_PO_99__APP__STAFF_API_PREFIX:-/staff}
+    VSE_PO_99__LOG__JSON_LOGS: "true"
+    VSE_PO_99__LOG__LEVEL: ${VSE_PO_99__LOG__LEVEL:-INFO}
+  depends_on:
+    grants: {condition: service_completed_successfully}
+    redis: {condition: service_healthy}
+    rabbitmq: {condition: service_healthy}
+
+x-job: &job
+  <<: *service
+  restart: "no"
+  cpus: ${JOB_CPUS:-0.50}
+  mem_limit: ${JOB_MEMORY:-256m}
+
+services:
+  backend:
+    <<: *app
+    scale: 1
+    cpus: ${API_CPUS:-1.25}
+    mem_limit: ${API_MEMORY:-768m}
+    command:
+      [uvicorn, "vse_po_99.main:app", --host, "0.0.0.0", --port, "8000",
+       --workers, "1", --timeout-graceful-shutdown, "30", --no-access-log, --no-proxy-headers]
+    networks:
+      default: {}
+      egress: {gw_priority: 1}
+      proxy: {}
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3).close()"]
+      interval: 20s
+      timeout: 5s
+      retries: 4
+      start_period: 20s
+
+  worker:
+    <<: *app
+    scale: 1
+    cpus: ${WORKER_CPUS:-0.60}
+    mem_limit: ${WORKER_MEMORY:-448m}
+    command:
+      [taskiq, worker, --workers, "1",
+       --wait-tasks-timeout, "25", --shutdown-timeout, "10", "vse_po_99.infrastructure.tasks.worker:broker"]
+    networks:
+      default: {}
+      egress: {gw_priority: 1}
+
+  scheduler:
+    <<: *app
+    cpus: ${SCHEDULER_CPUS:-0.25}
+    mem_limit: ${SCHEDULER_MEMORY:-192m}
+    command: [taskiq, scheduler, "vse_po_99.infrastructure.tasks.worker:scheduler"]
+
+  migrator:
+    <<: [*app-image, *job]
+    environment:
+      <<: *pg-client
+      VSE_PO_99__POSTGRES__USER: ${POSTGRES_OWNER:-vse_po_99_owner}
+      VSE_PO_99__POSTGRES__PASSWORD: ${VSE_PO_99_OWNER_PASSWORD:?required}
+    command: [alembic, upgrade, head]
+    depends_on:
+      postgres: {condition: service_healthy}
+
+  grants:
+    <<: *job
+    image: ${POSTGRES_IMAGE:-postgres:18.7-alpine3.25@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5}
+    environment:
+      PGHOST: postgres
+      PGUSER: ${POSTGRES_OWNER:-vse_po_99_owner}
+      PGDATABASE: ${VSE_PO_99__POSTGRES__DB:-vse_po_99}
+      PGPASSWORD: ${VSE_PO_99_OWNER_PASSWORD:?required}
+      VSE_PO_99_RUNTIME_USER: ${VSE_PO_99__POSTGRES__USER:-vse_po_99}
+      VSE_PO_99_RUNTIME_PASSWORD: ${VSE_PO_99__POSTGRES__PASSWORD:?required}
+    volumes: ["./scripts/grants.sql:/grants.sql:ro"]
+    command: [psql, -X, -v, ON_ERROR_STOP=1, -f, /grants.sql]
+    depends_on:
+      migrator: {condition: service_completed_successfully}
+
+  postgres:
+    <<: *service
+    image: ${POSTGRES_IMAGE:-postgres:18.7-alpine3.25@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5}
+    cpus: ${POSTGRES_CPUS:-1.25}
+    mem_limit: ${POSTGRES_MEMORY:-1024m}
+    shm_size: ${POSTGRES_SHM_SIZE:-128m}
+    stop_grace_period: 60s
+    environment:
+      POSTGRES_DB: ${VSE_PO_99__POSTGRES__DB:-vse_po_99}
+      POSTGRES_USER: ${POSTGRES_OWNER:-vse_po_99_owner}
+      POSTGRES_PASSWORD: ${VSE_PO_99_OWNER_PASSWORD:?required}
+      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256 --data-checksums"
+    command:
+      - postgres
+      - -c
+      - timezone=UTC
+      - -c
+      - log_timezone=UTC
+      - -c
+      - max_connections=${PG_MAX_CONNECTIONS:-40}
+      - -c
+      - shared_buffers=${PG_SHARED_BUFFERS:-256MB}
+      - -c
+      - effective_cache_size=${PG_EFFECTIVE_CACHE_SIZE:-640MB}
+      - -c
+      - work_mem=${PG_WORK_MEM:-2MB}
+      - -c
+      - maintenance_work_mem=${PG_MAINTENANCE_WORK_MEM:-64MB}
+      - -c
+      - autovacuum_work_mem=${PG_AUTOVACUUM_WORK_MEM:-32MB}
+      - -c
+      - autovacuum_max_workers=${PG_AUTOVACUUM_WORKERS:-2}
+      - -c
+      - max_parallel_workers_per_gather=${PG_PARALLEL_WORKERS_PER_GATHER:-0}
+      - -c
+      - max_wal_size=${PG_MAX_WAL_SIZE:-1GB}
+      - -c
+      - min_wal_size=${PG_MIN_WAL_SIZE:-128MB}
+      - -c
+      - checkpoint_timeout=${PG_CHECKPOINT_TIMEOUT:-10min}
+      - -c
+      - checkpoint_completion_target=0.9
+      - -c
+      - wal_compression=on
+      - -c
+      - idle_in_transaction_session_timeout=${PG_IDLE_IN_TRANSACTION_TIMEOUT:-60s}
+      - -c
+      - log_min_duration_statement=${PG_SLOW_QUERY_MS:-1000}
+      - -c
+      - log_parameter_max_length=0
+    volumes: [pgdata:/var/lib/postgresql]
+    healthcheck:
+      test: [CMD-SHELL, 'PGPASSWORD="$$POSTGRES_PASSWORD" psql -X -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" -Atqc "SELECT 1"']
+      interval: 5s
+      timeout: 4s
+      retries: 12
+      start_period: 20s
+
+  redis:
+    <<: *service
+    image: ${REDIS_IMAGE:-redis:8.12.2-alpine3.23@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2}
+    cpus: ${REDIS_CPUS:-0.35}
+    mem_limit: ${REDIS_MEMORY:-320m}
+    stop_grace_period: 30s
+    environment:
+      REDISCLI_AUTH: ${VSE_PO_99__REDIS__PASSWORD:?required}
+    command: [sh, -ec, 'exec /usr/local/bin/docker-entrypoint.sh redis-server --requirepass "$$REDISCLI_AUTH" --appendonly yes --appendfsync everysec --maxmemory "$$1" --maxmemory-policy noeviction', --, "${REDIS_MAXMEMORY:-96mb}"]
+    volumes: [cache:/data]
+    healthcheck:
+      test: [CMD-SHELL, 'test "$$(redis-cli ping)" = PONG']
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  rabbitmq:
+    <<: *service
+    image: ${RABBITMQ_IMAGE:-rabbitmq:4.4.2-alpine@sha256:7238c0fb55d0f18f338b675113e8d09222a2bf9749cd3bccc74e88a8fae99151}
+    hostname: rabbitmq
+    cpus: ${RABBITMQ_CPUS:-0.65}
+    mem_limit: ${RABBITMQ_MEMORY:-448m}
+    stop_grace_period: 40s
+    environment:
+      RABBITMQ_DEFAULT_USER: ${VSE_PO_99__RABBIT__USER:-vse_po_99}
+      RABBITMQ_DEFAULT_PASS: ${VSE_PO_99__RABBIT__PASSWORD:?required}
+      RABBITMQ_DEFAULT_VHOST: ${VSE_PO_99__RABBIT__VHOST:-/}
+      RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS: "+S 2:2 +sbwt none +sbwtdcpu none +sbwtdio none"
+    configs:
+      - source: rabbitmq
+        target: /etc/rabbitmq/conf.d/90-vps.conf
+    volumes: [queues:/var/lib/rabbitmq]
+    healthcheck:
+      test: [CMD, rabbitmq-diagnostics, -q, check_port_connectivity]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+      start_interval: 5s
+
+  caddy:
+    <<: *service
+    image: ${CADDY_IMAGE:-caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0}
+    command: [caddy, run, --config, /etc/caddy/Caddyfile.prod, --adapter, caddyfile]
+    user: "10001:10001"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    cpus: ${CADDY_CPUS:-0.35}
+    mem_limit: ${CADDY_MEMORY:-96m}
+    stop_grace_period: 40s
+    depends_on:
+      backend: {condition: service_healthy}
+    env_file: ["${CADDY_CLOUDFLARE_ENV:-./caddy/cloudflare.env}"]
+    environment:
+      API_HOST: ${API_HOST:-app-sushi.fastmake.dev}
+    ports: ["${CADDY_BIND_IP:-0.0.0.0}:${HTTPS_PORT:-443}:8443/tcp"]
+    networks:
+      edge: {gw_priority: 1}
+      proxy:
+        ipv4_address: ${CADDY_PROXY_IP:-172.30.99.2}
+    volumes:
+      - type: bind
+        source: ./caddy/Caddyfile.prod
+        target: /etc/caddy/Caddyfile.prod
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${CADDY_TLS_DIR:-/etc/vse-po-99/caddy-tls}
+        target: /run/caddy-tls
+        read_only: true
+        bind: {create_host_path: false}
+    tmpfs:
+      - /data:mode=0700,uid=10001,gid=10001
+      - /config:mode=0700,uid=10001,gid=10001
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, http://127.0.0.1:9001/healthz]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+
+configs:
+  rabbitmq:
+    content: |
+      vm_memory_high_watermark.absolute = ${RABBITMQ_MEMORY_WATERMARK:-256MiB}
+      disk_free_limit.absolute = ${RABBITMQ_DISK_FREE_LIMIT:-1GB}
+
+networks:
+  default:
+    internal: true
+  egress: {}
+  edge: {}
+  proxy:
+    internal: true
+    ipam:
+      config:
+        - subnet: ${CADDY_PROXY_SUBNET:-172.30.99.0/28}
+          ip_range: ${CADDY_PROXY_IP_RANGE:-172.30.99.8/29}
+volumes:
+  pgdata:
+  cache:
+  queues:

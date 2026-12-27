@@ -1,111 +1,129 @@
+name: ${DEV_PROJECT_NAME:-vse-po-99-dev}
+
+x-app: &app
+  image: vse-po-99:dev
+  build: .
+  init: true
+  environment:
+    VSE_PO_99__APP__APP_BASE_URL: ${DEV_FRONTEND_ORIGIN:-http://localhost:5173}
+    VSE_PO_99__APP__API_BASE_URL: ${DEV_API_ORIGIN:-http://localhost:${DEV_HTTP_PORT:-8080}}
+    VSE_PO_99__APP__TRUSTED_PROXY_IPS: '["${CADDY_DEV_PROXY_IP:-172.30.98.2}"]'
+    VSE_PO_99__SESSION__COOKIE_SECURE: "false"
+    VSE_PO_99__RESEND__LOCAL_MAILBOX: "true"
+    VSE_PO_99__POSTGRES__DB: ${DEV_POSTGRES_DB:-fastapi_app}
+    VSE_PO_99__POSTGRES__USER: ${DEV_POSTGRES_USER:-postgres}
+    VSE_PO_99__POSTGRES__PASSWORD: ${DEV_POSTGRES_PASSWORD:-postgres}
+    VSE_PO_99__REDIS__PASSWORD: ${DEV_REDIS_PASSWORD:-local_redis_only}
+    VSE_PO_99__RABBIT__USER: ${DEV_RABBIT_USER:-guest}
+    VSE_PO_99__RABBIT__PASSWORD: ${DEV_RABBIT_PASSWORD:-guest}
+    VSE_PO_99__S3__ENDPOINT_URL: http://moto:5000
+    VSE_PO_99__S3__PUBLIC_ORIGIN: ${DEV_S3_ORIGIN:-http://localhost:${DEV_S3_PORT:-9000}}/${DEV_S3_BUCKET:-photos}
+    VSE_PO_99__S3__BUCKET: ${DEV_S3_BUCKET:-photos}
+  depends_on:
+    migrator: {condition: service_completed_successfully}
+    redis: {condition: service_healthy}
+    rabbitmq: {condition: service_healthy}
+    bucket: {condition: service_completed_successfully}
+
 services:
-  backend: &app
-    image: myapp:latest
-    build: .
-    env_file:
-      - .env
-    ports:
-      - "8000:8000"
-    depends_on:
-      migrator:
-        condition: service_completed_successfully
-      postgres:
-        condition: service_healthy
-      rabbitmq:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-      minio-init:
-        condition: service_completed_successfully
+  backend:
+    <<: *app
+    networks: [default, proxy]
+    ports: ["127.0.0.1:${DEV_API_PORT:-8000}:8000"]
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/openapi.json', timeout=2).close()"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
 
   migrator:
     <<: *app
-    command: [ alembic, upgrade, head ]
-    ports: [ ]
-    develop: { }
+    command: [alembic, upgrade, head]
     depends_on:
-      postgres:
-        condition: service_healthy
+      postgres: {condition: service_healthy}
 
   worker:
     <<: *app
-    command: [ taskiq, worker, "fastapi_email_password.infrastructure.tasks.worker:broker" ]
-    ports: [ ]
+    command: [taskiq, worker, --workers, "1", "vse_po_99.infrastructure.tasks.worker:broker"]
 
-  nginx:
-    image: nginx:alpine
-    ports:
-      - "8080:80"
-    volumes:
-      - ./nginx/demo.conf:/etc/nginx/conf.d/default.conf:ro
+  scheduler:
+    <<: *app
+    command: [taskiq, scheduler, "vse_po_99.infrastructure.tasks.worker:scheduler"]
+
+  caddy:
+    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    ports: ["127.0.0.1:${DEV_HTTP_PORT:-8080}:80"]
+    volumes: ["./caddy/Caddyfile.dev:/etc/caddy/Caddyfile:ro"]
+    networks:
+      proxy:
+        ipv4_address: ${CADDY_DEV_PROXY_IP:-172.30.98.2}
     depends_on:
-      - backend
+      backend: {condition: service_healthy}
 
   postgres:
-    image: postgres:18-alpine
+    image: postgres:18.7-alpine3.25@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
     environment:
-      POSTGRES_DB: fastapi_app
-      POSTGRES_PASSWORD: postgres
-    ports:
-      - "5432:5432"
-    volumes:
-      - pgdata:/var/lib/postgresql
+      POSTGRES_DB: ${DEV_POSTGRES_DB:-fastapi_app}
+      POSTGRES_USER: ${DEV_POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${DEV_POSTGRES_PASSWORD:-postgres}
+    ports: ["127.0.0.1:${DEV_POSTGRES_PORT:-5432}:5432"]
+    volumes: [pgdata:/var/lib/postgresql]
     healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -U postgres -d fastapi_app" ]
+      test: [CMD-SHELL, 'PGPASSWORD="$$POSTGRES_PASSWORD" psql -X -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" -Atqc "SELECT 1"']
       interval: 2s
       timeout: 3s
-      retries: 40
+      retries: 30
+
+  redis:
+    image: redis:8.12.2-alpine3.23@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
+    environment:
+      REDISCLI_AUTH: ${DEV_REDIS_PASSWORD:-local_redis_only}
+    command: [sh, -ec, 'exec /usr/local/bin/docker-entrypoint.sh redis-server --requirepass "$$REDISCLI_AUTH"']
+    ports: ["127.0.0.1:${DEV_REDIS_PORT:-6379}:6379"]
+    volumes: [redis_data:/data]
+    healthcheck:
+      test: [CMD-SHELL, 'test "$$(redis-cli ping)" = PONG']
+      interval: 2s
+      timeout: 3s
+      retries: 20
 
   rabbitmq:
-    image: rabbitmq:4-management-alpine
+    image: rabbitmq:4.4.2-management-alpine@sha256:6d46b6db6905068152b2930d3301ec7a8ab5ed4b287e2c8f57f23c86a338cd5a
+    hostname: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${DEV_RABBIT_USER:-guest}
+      RABBITMQ_DEFAULT_PASS: ${DEV_RABBIT_PASSWORD:-guest}
     ports:
-      - "5672:5672"
-      - "15672:15672"
-    volumes:
-      - rabbitmq-data:/var/lib/rabbitmq
+      - "127.0.0.1:${DEV_RABBIT_PORT:-5672}:5672"
+      - "127.0.0.1:${DEV_RABBIT_UI_PORT:-15672}:15672"
+    volumes: [rabbitmq-data:/var/lib/rabbitmq]
     healthcheck:
-      test: [ "CMD", "rabbitmq-diagnostics", "-q", "ping" ]
+      test: [CMD, rabbitmq-diagnostics, -q, check_port_connectivity]
       interval: 5s
       timeout: 5s
       retries: 20
 
-  redis:
-    image: redis:8-alpine
-    ports:
-      - "6379:6379"
-    volumes:
-      - redis_data:/data
-    healthcheck:
-      test: [ "CMD", "redis-cli", "ping" ]
-      interval: 2s
-      timeout: 3s
-      retries: 20
+  moto:
+    image: motoserver/moto:5.1.18@sha256:c99ea4ab0881e1d95af5601c2cd42ef4dac15eefdf6597532c59d9631068818a
+    environment:
+      S3_IGNORE_SUBDOMAIN_BUCKETNAME: "true"
+    ports: ["127.0.0.1:${DEV_S3_PORT:-9000}:5000"]
 
-  minio:
-    image: minio/minio:latest
-    command: server /data --console-address ":9001"
-    ports:
-      - "9000:9000"
-      - "9001:9001"
-    volumes:
-      - minio_data:/data
+  bucket:
+    image: python:3.14.5-slim-bookworm@sha256:a9bee15510a364124aa24692899d269835683b883de42f7ebec8c293cf679ccb
+    environment:
+      S3_BUCKET: ${DEV_S3_BUCKET:-photos}
+    depends_on: [moto]
+    volumes: ["./scripts/create_moto_bucket.py:/create_moto_bucket.py:ro"]
+    command: [python, /create_moto_bucket.py]
 
-  minio-init:
-    image: minio/mc:latest
-    depends_on:
-      - minio
-    entrypoint: >
-      /bin/sh -c "
-      until mc alias set local http://minio:9000 minioadmin minioadmin; do
-        echo 'waiting for minio...'; sleep 1;
-      done;
-      mc mb --ignore-existing local/photos;
-      mc anonymous set download local/photos;
-      exit 0;
-      "
-
+networks:
+  proxy:
+    ipam:
+      config:
+        - subnet: ${CADDY_DEV_PROXY_SUBNET:-172.30.98.0/28}
+          ip_range: ${CADDY_DEV_PROXY_IP_RANGE:-172.30.98.8/29}
 volumes:
   pgdata:
-  rabbitmq-data:
   redis_data:
-  minio_data:
+  rabbitmq-data:
