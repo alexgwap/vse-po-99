@@ -1,6 +1,8 @@
 # CI/CD backend
 
-Pull requests и push в `main` запускают Ruff, Gitleaks, pytest, интеграционные тесты PostgreSQL и Redis и сетевые тесты через Caddy. GitHub хранит JUnit и coverage семь дней. Кэш Python зависит от `uv.lock`, кэш BuildKit хранит слои AMD64. На `main` образ из E2E публикуется в GHCR и подписывается через GitHub Artifact Attestations.
+Pull requests и push в `main` с изменениями кода или конфигурации запускают Ruff, Gitleaks, pytest, интеграционные тесты PostgreSQL и Redis и сетевые тесты через Caddy. GitHub хранит JUnit и coverage семь дней. Кэш Python зависит от `uv.lock`, кэш BuildKit хранит слои AMD64. На `main` образ из E2E публикуется в GHCR и подписывается через GitHub Artifact Attestations.
+
+Push и PR только с Markdown, файлами из `docs/`, скиллами агентов или артефактами graphify пропускаются. Ручной запуск доступен через `workflow_dispatch`.
 
 После публикации GitHub проверяет подпись и при `DEPLOY_ENABLED=true` разворачивает образ по дайджесту в environment `production`. Telegram получает результаты проверок, публикации и деплоя на `main`, включая ошибки.
 

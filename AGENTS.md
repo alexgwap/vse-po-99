@@ -1,21 +1,29 @@
-## graphify
+# Работа с бэкендом «Всё по 99»
 
-This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
+## Где что находится
 
-When the user types `/graphify`, use the installed graphify skill or instructions before doing anything else.
+- Приложение на Python 3.14.5 и FastAPI находится в `src/vse_po_99`, тесты в `tests`. Фронтенд развёртывается отдельно. Меняйте зависимости через `uv` и обновляйте `uv.lock` вместе с `pyproject.toml`.
+- Доменные правила держите в `domain`, сценарии и интерфейсы в `application`, HTTP и AMQP в `controllers`, реализации PostgreSQL, Redis, S3 и очередей в `infrastructure`. Зависимости собираются через Dishka в `ioc`.
+- Для локального запуска используйте `docker-compose.dev.yml`. Caddy доступен на `http://localhost:8080`, origin фронтенда по умолчанию `http://localhost:5173`. S3 воспроизводит Moto, письма перехватываются локально.
 
-Rules:
-- When graphify-out/graph.json exists, use the graph before your first grep, search or source-file read for a codebase question, and put this rule in every subagent prompt that explores code. For a precise structural lookup, run a terse `file:line` command — `graphify def NAME`, `graphify callers NAME` / `graphify callees NAME` (add `--depth 3` for callers of callers), `graphify chain FROM TO`, `graphify importers FILE`, `graphify tests NAME`, or `graphify outline FILE`; `callers` already cross-checks with rg, so do not grep again to confirm. Use `graphify query "<question>"` for a broad question about how a feature spans files. Read raw files only for the lines these commands point to. Use `graphify path "<A>" "<B>"` for relationships and `graphify explain "<concept>"` for focused concepts. When the answer is under a Markdown heading, `graphify section "<heading>"` prints that section's text, so the .md need not be opened. These return a scoped subgraph, usually much smaller than GRAPH_REPORT.md or raw grep output.
-- Dirty graphify-out/ files are expected after hooks or incremental updates; dirty graph files are not a reason to skip graphify. Only skip graphify if the task is about stale or incorrect graph output, or the user explicitly says not to use it.
-- If graphify-out/wiki/index.md exists, use it for broad navigation instead of raw source browsing.
-- Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.
-- After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).
-- A committed graphify-out/graph.json is rewritten whole on every build, so a large diff to it in a pull request is expected. Do not flag it as churn or suggest skipping the graph rebuild or its hooks.
+## Навигация через graphify
 
-## Планируемая архитектура развёртывания
+- Для `/graphify` сначала используйте установленный скилл. Если существует `graphify-out/graph.json`, начинайте вопросы по проекту с графа до поиска и чтения исходников. Передавайте это правило субагентам, если они исследуют код. Для задач об ошибках самого графа или по прямому указанию пользователя обращайтесь к исходникам.
+- Для точных связей используйте `graphify def`, `callers`, `callees`, `chain`, `importers`, `tests` и `outline`. Для нескольких уровней вызовов добавляйте `--depth 3`. `callers` уже сверяет результат с `rg`. Затем читайте нужные строки файлов.
+- Для широкого поиска используйте `graphify query` или `graphify-out/wiki/index.md`, если он есть. Для связей и понятий используйте `graphify path` и `graphify explain`. Раздел Markdown можно открыть через `graphify section`. Полный `GRAPH_REPORT.md` нужен для обзора архитектуры или когда точного запроса недостаточно.
+- После изменения кода обновляйте граф командой `graphify update .`. Проверяйте и коммитьте обновлённые артефакты. Большой diff в `graphify-out/graph.json` ожидаем, поскольку граф перезаписывается целиком.
 
-- **Локальная разработка.** `docker-compose.dev.yml` поднимает Caddy на `http://localhost:8080` с конфигурацией `caddy/Caddyfile.dev`. Caddy проксирует запросы в FastAPI. Фронтенд запускается отдельно, его origin по умолчанию `http://localhost:5173`. Для разработки используются эмулятор S3 Moto и перехват писем.
-- **Продакшен.** Фронтенд развёртывается отдельно. Запросы к API идут по цепочке Cloudflare → Caddy на Ubuntu 24.04 → FastAPI. Публичный адрес API `https://app-sushi.fastmake.dev`, публичные маршруты `/api/v1` и `/api/v1/*`. `docker-compose.prod.yml` публикует только TCP 443 для Caddy. FastAPI доступен Caddy по выделенной сети Docker. PostgreSQL, Redis и RabbitMQ остаются в приватной сети. Worker и scheduler запускаются отдельными контейнерами, файлы хранятся в Cloudflare R2, письма отправляются через Resend.
-- **TLS и IP клиента.** `Full (strict)` и Authenticated Origin Pulls применяются только к `app-sushi.fastmake.dev`. Caddy проверяет клиентский TLS-сертификат и адрес Cloudflare по `caddy/cloudflare.env`. Caddy принимает `CF-Connecting-IP` от доверенных адресов и передаёт один нормализованный `X-Forwarded-For`. FastAPI доверяет только фиксированному адресу Caddy. При прямом запуске источником IP служит TCP-соединение.
-- **CORS и потоки.** Разрешаются точные origin фронтенда из настроек приложения. Caddy сохраняет потоковую передачу SSE и выставляет `Cache-Control: private, no-store, no-transform`. Для путей API в Cloudflare предусмотрено отдельное правило `Bypass cache`. Административный интерфейс Caddy доступен только на loopback внутри контейнера.
-- **Статус.** Правило `Full (strict)` и AOP для hostname подтверждены через API Cloudflare. Продовый Compose подготовлен в репозитории. Сквозная проверка `Cloudflare → Caddy → FastAPI` остаётся после запуска HTTPS на VPS с серверным сертификатом и открытым CA для AOP. Храните ключи и секреты вне репозитория.
+## Проверки и публикация
+
+- Для основных проверок используйте `uv run --locked ruff check`, `uv run --locked ruff format --check` и `uv run --locked pytest`.
+- Для PostgreSQL и Redis используйте `sh scripts/integration.sh -m 'redis or postgres'`. Для изолированного кластера pytest нужны бинарники PostgreSQL 18 и Redis в `PATH` или параметры `--pg-bin` и `--redis-server`.
+- Для сетевой проверки через Caddy используйте `sh scripts/e2e.sh`. Интеграционные и сквозные скрипты работают с временными Compose-проектами.
+- Хуки из `.githooks` проверяют Ruff и Gitleaks и обновляют graphify перед push. В новом клоне их можно включить командой `git config --local core.hooksPath .githooks`.
+- Изменения только в Markdown, `docs/`, каталогах скиллов агентов или артефактах `graphify-out/` пропускают Backend CI/CD. Это правило действует для push в `main` и PR в `main`. Если push или PR также меняет исходники, тесты, зависимости, Compose или workflow, CI запускается. Ручной запуск остаётся доступен.
+
+## Продакшен
+
+- Публичный API `https://app-sushi.fastmake.dev` принимает запросы на `/api/v1` и `/api/v1/*` через Cloudflare, Caddy на Ubuntu и FastAPI. `docker-compose.prod.yml` открывает снаружи только TCP 443 для Caddy. PostgreSQL, Redis и RabbitMQ остаются в приватной сети. Worker и scheduler запускаются отдельно. Файлы хранятся в Cloudflare R2, письма отправляет Resend.
+- Для API включены Full (strict), Authenticated Origin Pulls и обход кэша. Caddy доверяет `CF-Connecting-IP` только от адресов Cloudflare и передаёт один нормализованный `X-Forwarded-For`. FastAPI принимает этот заголовок от фиксированного IP Caddy, а при прямом запуске использует TCP-адрес. Админ-интерфейс Caddy доступен только на loopback контейнера.
+- CORS задаётся точными origin. Для SSE сохраняйте потоковую передачу и `Cache-Control: private, no-store, no-transform`. Для демо используются префиксы `/api/v1/admin` и `/api/v1/staff`.
+- GitHub Actions публикует протестированный образ в GHCR и разворачивает его по дайджесту после проверки подписи. Деплой и откат описаны в [инструкции](.github/DEPLOYMENT.md). Секреты и закрытые ключи храните в GitHub Secrets или вне Git.

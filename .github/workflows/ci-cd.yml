@@ -3,8 +3,30 @@ name: Backend CI/CD
 on:
   pull_request:
     branches: [main]
+    paths-ignore:
+      - '**/*.md'
+      - '**/*.mdx'
+      - '**/*.markdown'
+      - 'docs/**'
+      - '.codex/skills/**'
+      - '.agents/skills/**'
+      - '.claude/skills/**'
+      - '.cursor/skills/**'
+      - 'skills/**'
+      - 'graphify-out/**'
   push:
     branches: [main]
+    paths-ignore:
+      - '**/*.md'
+      - '**/*.mdx'
+      - '**/*.markdown'
+      - 'docs/**'
+      - '.codex/skills/**'
+      - '.agents/skills/**'
+      - '.claude/skills/**'
+      - '.cursor/skills/**'
+      - 'skills/**'
+      - 'graphify-out/**'
   workflow_dispatch:
 
 permissions:
