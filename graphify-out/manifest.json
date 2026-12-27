@@ -1711,15 +1711,15 @@
     "semantic_hash": ""
   },
   "scripts/deploy-vps.sh": {
-    "mtime": 1798412681.2102585,
-    "seen": 1798412682.7325592,
-    "ast_hash": "c71ac5dce53bf8ed6c1e7d40219271f7",
+    "mtime": 1798414921.714931,
+    "seen": 1798414974.807304,
+    "ast_hash": "f5880f886da1c5ea09c2f1ceeae68494",
     "semantic_hash": ""
   },
   ".github/DEPLOYMENT.md": {
-    "mtime": 1798414775.125856,
-    "seen": 1798414776.5178502,
-    "ast_hash": "2f8ed58757b1bfa729984f76c5d38857",
+    "mtime": 1798414921.7397392,
+    "seen": 1798414974.812521,
+    "ast_hash": "42a0c322521de8acb32aeb6db44548f3",
     "semantic_hash": ""
   },
   "src/vse_po_99/infrastructure/email/templates.py": {

@@ -54,3 +54,21 @@ fi
 ln -s "$release" "$release/current-link"
 mv -Tf "$release/current-link" "$root/current"
 printf 'Deployment and Cloudflare smoke test passed.\n'
+
+prune_release_images() {
+  local slot image source
+  for slot in current previous; do
+    [[ -L $root/$slot ]] || continue
+    image=$(sed -n 's/^APP_IMAGE=//p' "$root/$slot/.env.prod") || return 1
+    [[ -n $image ]] || return 1
+    docker image tag "$image" "vse-po-99:retained-$slot" || return 1
+  done
+  source=$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.source"}}' \
+    vse-po-99:retained-current) || return 1
+  [[ $source == https://github.com/* ]] || return 1
+  docker image prune --force --filter "label=org.opencontainers.image.source=$source"
+}
+
+if ! prune_release_images; then
+  printf 'Warning: Docker image cleanup did not complete.\n' >&2
+fi
