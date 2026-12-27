@@ -48,5 +48,6 @@ ssh_command=(
   IFS= read -r ghcr_user
   IFS= read -r ghcr_token
   tar -xzf - -C "$release"
+  chmod 644 "$release/caddy/Caddyfile.prod" "$release/scripts/grants.sql"
   printf "%s\n" "$ghcr_token" | bash "$release/deploy-vps.sh" "$root" "$release" "$ghcr_user"
 '
