@@ -1,7 +1,7 @@
 # Graph Report - vse-po-99  (2026-12-28)
 
 ## Corpus Check
-- 285 files · ~62,135 words
+- 285 files · ~62,246 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 14 file(s) not represented in the graph (top: (none) 5, .example 3, .ini 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `fcfb95ec`
+- Built from commit: `0c66f4ff`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -167,16 +167,16 @@
 10. `RuleCode` - 32 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `test_response_lost_after_commit_is_recoverable_without_duplicate_event()` --uses--> `CreateOrderInteractor`  [INFERRED]
-  tests/integration/application/interactors/test_order.py → src/vse_po_99/application/interactors/order.py
+- `OutboxReadback` --uses--> `Order`  [INFERRED]
+  tests/support/orders.py → src/vse_po_99/infrastructure/db/models/order.py
+- `Shop` --uses--> `ConfirmOrderDto`  [INFERRED]
+  tests/support/orders.py → src/vse_po_99/application/dto/order.py
+- `Shop` --uses--> `CreateOrderDto`  [INFERRED]
+  tests/support/orders.py → src/vse_po_99/application/dto/order.py
+- `Shop` --uses--> `ConfirmOrderInteractor`  [INFERRED]
+  tests/support/orders.py → src/vse_po_99/application/interactors/order.py
 - `Shop` --uses--> `CreateOrderInteractor`  [INFERRED]
   tests/support/orders.py → src/vse_po_99/application/interactors/order.py
-- `test_checkout_retry_preserves_new_basket_and_rejects_changed_body()` --uses--> `CartItem`  [INFERRED]
-  tests/integration/application/interactors/test_order.py → src/vse_po_99/infrastructure/db/models/cart.py
-- `test_concurrent_checkout_consumes_one_basket()` --uses--> `CartItem`  [INFERRED]
-  tests/integration/application/interactors/test_order.py → src/vse_po_99/infrastructure/db/models/cart.py
-- `test_response_lost_after_commit_is_recoverable_without_duplicate_event()` --uses--> `CartItem`  [INFERRED]
-  tests/integration/application/interactors/test_order.py → src/vse_po_99/infrastructure/db/models/cart.py
 
 ## Import Cycles
 - 2-file cycle: `src/vse_po_99/infrastructure/email/__init__.py -> src/vse_po_99/infrastructure/email/client.py -> src/vse_po_99/infrastructure/email/__init__.py`
@@ -664,7 +664,7 @@ Nodes (5): fields(), AuditEntry, Order, OrderHistory, OrderItem
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Settings` connect `Settings` to `routers/product.py`, `storage/s3.py`, `validator.py`, `routers/auth.py`, `test_shop.py`, `httpx`, `.get_session`, `decimal`, `CacheConfig`, `routers/user.py`, `routers/events.py`, `gateways/product.py`, `email.py`, `store.py`, `PillowImageConverter`, `test_router.py`, `cached_catalog.py`, `SessionDto`, `typing`, `LoggingConfig`, `AppConfig`, `providers.py`, `ItsDangerousSessionSigner`, `UserCacheInvalidator`, `EventBus`, `test_rate_limit_identity_and_sensitive_budgets`?**
-  _High betweenness centrality (0.030) - this node is a cross-community bridge._
+  _High betweenness centrality (0.034) - this node is a cross-community bridge._
 - **Are the 40 inferred relationships involving `User` (e.g. with `ContactInfoDto` and `DeleteAddressInteractor`) actually correct?**
   _`User` has 40 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `E2E_APP_IMAGE`, `TEST_REDIS_PASSWORD`, `VSE99_E2E_PROJECT` to the rest of the system?**
@@ -672,7 +672,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `routers/account.py` be split into smaller, more focused modules?**
   _Cohesion score 0.053763440860215055 - nodes in this community are weakly interconnected._
 - **Why does `User` connect `User` to `routers/account.py`, `TransactionManager`, `require`, `RestaurantSettings`, `UserUpdateDto`, `AccountDBGateway`, `User`, `interactors/auth.py`, `interactors/user.py`, `dto/order.py`, `Settings`, `routers/address.py`, `interactors/product.py`, `CacheConfig`, `routers/user.py`, `RestaurantGateway`, `cached_catalog.py`, `routers/order.py`, `UserCacheInvalidator`, `RedisUserCache`, `SessionDto`, `test_rate_limit_identity_and_sensitive_budgets`, `gateways/order.py`?**
-  _High betweenness centrality (0.028) - this node is a cross-community bridge._
+  _High betweenness centrality (0.024) - this node is a cross-community bridge._
 - **Are the 14 inferred relationships involving `Settings` (e.g. with `AppConfig` and `AuthConfig`) actually correct?**
   _`Settings` has 14 INFERRED edges - model-reasoned connections that need verification._
 - **Should `TransactionManager` be split into smaller, more focused modules?**

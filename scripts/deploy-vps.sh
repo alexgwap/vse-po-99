@@ -56,16 +56,33 @@ mv -Tf "$release/current-link" "$root/current"
 printf 'Deployment and Cloudflare smoke test passed.\n'
 
 prune_release_images() {
-  local slot image source
+  local slot image source registry_repository images repository tag digest reference containers
+  local -a retained=()
   for slot in current previous; do
     [[ -L $root/$slot ]] || continue
     image=$(sed -n 's/^APP_IMAGE=//p' "$root/$slot/.env.prod") || return 1
     [[ -n $image ]] || return 1
     docker image tag "$image" "vse-po-99:retained-$slot" || return 1
+    retained+=("$image")
   done
   source=$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.source"}}' \
     vse-po-99:retained-current) || return 1
   [[ $source == https://github.com/* ]] || return 1
+
+  # Pulls by digest can keep a registry reference even when there is no tag.
+  registry_repository=${retained[0]%@*}
+  images=$(docker image ls "$registry_repository" --digests \
+    --filter "label=org.opencontainers.image.source=$source" \
+    --format '{{.Repository}} {{.Tag}} {{.Digest}}') || return 1
+  while read -r repository tag digest; do
+    [[ $repository == "$registry_repository" && $tag == '<none>' && $digest == sha256:* ]] || continue
+    reference="$repository@$digest"
+    [[ $reference != "${retained[0]}" && $reference != "${retained[1]:-}" ]] || continue
+    containers=$(docker ps -aq --filter "ancestor=$reference") || return 1
+    [[ -z $containers ]] || continue
+    docker image rm "$reference" || return 1
+  done <<< "$images"
+
   docker image prune --force --filter "label=org.opencontainers.image.source=$source"
 }
 
