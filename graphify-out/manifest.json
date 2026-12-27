@@ -157,9 +157,9 @@
     "semantic_hash": ""
   },
   "src/vse_po_99/application/interactors/account.py": {
-    "mtime": 1798409005.9705756,
-    "seen": 1798409086.161088,
-    "ast_hash": "2de56b9e34cf2c2ab4d0eba0b8616404",
+    "mtime": 1798414308.0251744,
+    "seen": 1798414336.519586,
+    "ast_hash": "892176150456b17625caa2718cb5fd83",
     "semantic_hash": ""
   },
   "src/vse_po_99/application/interactors/address.py": {
@@ -241,9 +241,9 @@
     "semantic_hash": ""
   },
   "src/vse_po_99/application/interfaces/email_gateway.py": {
-    "mtime": 1798395536.661905,
-    "seen": 1798395566.6662989,
-    "ast_hash": "706b975edae78e9ae69c51af8762499f",
+    "mtime": 1798414307.970327,
+    "seen": 1798414336.5198421,
+    "ast_hash": "a2cda409d618976d9debc08cfef70c8e",
     "semantic_hash": ""
   },
   "src/vse_po_99/application/interfaces/email_verification_token_store.py": {
@@ -349,9 +349,9 @@
     "semantic_hash": ""
   },
   "src/vse_po_99/application/interfaces/task_manager.py": {
-    "mtime": 1798395536.6621702,
-    "seen": 1798395566.666442,
-    "ast_hash": "2140f75800142c6658ae5c7a26bdf099",
+    "mtime": 1798414308.009339,
+    "seen": 1798414336.520204,
+    "ast_hash": "610aec7786b7d0df734c1cde8ca10ad7",
     "semantic_hash": ""
   },
   "src/vse_po_99/application/interfaces/transaction_manager.py": {
@@ -1213,15 +1213,15 @@
     "semantic_hash": ""
   },
   "src/vse_po_99/infrastructure/tasks/email.py": {
-    "mtime": 1797876450.7338824,
-    "seen": 1797876466.62253,
-    "ast_hash": "e83302c8f8dc7db2a1875a0fa7b10b13",
+    "mtime": 1798414308.05479,
+    "seen": 1798414336.5237172,
+    "ast_hash": "1318e1d73c991d0a155033c1622bc962",
     "semantic_hash": ""
   },
   "src/vse_po_99/infrastructure/tasks/manager.py": {
-    "mtime": 1798395536.6354828,
-    "seen": 1798395566.6686661,
-    "ast_hash": "e29fda5337e322f8f06e4b3916a1f756",
+    "mtime": 1798414323.6104198,
+    "seen": 1798414336.5237179,
+    "ast_hash": "0cba3e1519a4c133938264fe34e9ab5e",
     "semantic_hash": ""
   },
   "src/vse_po_99/infrastructure/tasks/photo.py": {
@@ -1273,9 +1273,9 @@
     "semantic_hash": ""
   },
   "src/vse_po_99/infrastructure/email/mailbox.py": {
-    "mtime": 1798409005.9711814,
-    "seen": 1798409086.163247,
-    "ast_hash": "8116e5e1d9930859529c3e7e98dcfa37",
+    "mtime": 1798414307.991109,
+    "seen": 1798414336.523145,
+    "ast_hash": "8c02a2a9291a783f2ab750c5016ff3ae",
     "semantic_hash": ""
   },
   "tests/conftest.py": {
@@ -1411,9 +1411,9 @@
     "semantic_hash": ""
   },
   "tests/support/web.py": {
-    "mtime": 1798409073.835274,
-    "seen": 1798409086.164206,
-    "ast_hash": "91c183de7606176295b0be249b0f1141",
+    "mtime": 1798414349.216544,
+    "seen": 1798414381.208291,
+    "ast_hash": "d4ccce0fec6338f42d20ecbef28a7263",
     "semantic_hash": ""
   },
   "tests/unit/config/test_cache.py": {
@@ -1720,6 +1720,12 @@
     "mtime": 1798412984.1935575,
     "seen": 1798412985.156257,
     "ast_hash": "dfd3915247367343a48a4144653e81a7",
+    "semantic_hash": ""
+  },
+  "src/vse_po_99/infrastructure/email/templates.py": {
+    "mtime": 1798414323.305848,
+    "seen": 1798414336.523166,
+    "ast_hash": "9e133c0b5becaba27154b53c39a3a617",
     "semantic_hash": ""
   }
 }

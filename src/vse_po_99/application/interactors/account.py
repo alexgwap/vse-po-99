@@ -143,7 +143,7 @@ class RequestEmailChangeInteractor:
             RuleCode.INVALID_PASSWORD,
         )
         code = await self._codes.create(user_id, dto.email, credential)
-        await self._tasks.send_2fa(dto.email, code)
+        await self._tasks.send_2fa(dto.email, code, email_change=True)
 
 
 class ConfirmEmailChangeInteractor:

@@ -22,6 +22,7 @@ class RedisMailbox:
         subject: str,
         text: str,
         idempotency_key: str,
+        html: str | None = None,
     ) -> SentEmail:
         await self._redis.set(f"demo:mail:{to}", text, ex=300)
         return SentEmail(id=idempotency_key)

@@ -6,6 +6,13 @@ from dishka.integrations.taskiq import inject
 from vse_po_99.application.interfaces import EmailGateway
 from vse_po_99.config.settings import Settings
 from vse_po_99.infrastructure.email.errors import ResendAPIError
+from vse_po_99.infrastructure.email.templates import (
+    CONFIRM_EMAIL,
+    EMAIL_CHANGE_CODE,
+    LOGIN_CODE,
+    RESET_PASSWORD,
+    VERIFICATION_CODE,
+)
 from vse_po_99.infrastructure.tasks.broker import broker
 
 logger = logging.getLogger(__name__)
@@ -29,12 +36,15 @@ async def send_confirmation(
     settings: FromDishka[Settings],
     email_client: FromDishka[EmailGateway],
 ):
+    url = f"{settings.app.email_confirmation_base_url}/{token}"
+    text, html = CONFIRM_EMAIL.render(url)
     try:
         await email_client.send(
             sender=settings.resend.sender,
             to=email,
-            subject="email-confirmation",
-            text=f"{settings.app.email_confirmation_base_url}/{token}",
+            subject=CONFIRM_EMAIL.subject,
+            text=text,
+            html=html,
             idempotency_key=idempotency_key,
         )
     except ResendAPIError as exc:
@@ -57,13 +67,21 @@ async def send_2fa(
     code: str,
     settings: FromDishka[Settings],
     email_client: FromDishka[EmailGateway],
+    *,
+    email_change: bool | None = None,
 ):
+    # Jobs queued by an older worker API did not distinguish the two code types.
+    template = VERIFICATION_CODE
+    if email_change is not None:
+        template = EMAIL_CHANGE_CODE if email_change else LOGIN_CODE
+    text, html = template.render(code)
     try:
         await email_client.send(
             sender=settings.resend.sender,
             to=email,
-            subject="2fa-confirmation",
-            text=code,
+            subject=template.subject,
+            text=text,
+            html=html,
             idempotency_key=idempotency_key,
         )
     except ResendAPIError as exc:
@@ -87,12 +105,15 @@ async def send_password_reset(
     settings: FromDishka[Settings],
     email_client: FromDishka[EmailGateway],
 ):
+    url = f"{settings.app.app_base_url}{settings.app.password_reset_path}/{token}"
+    text, html = RESET_PASSWORD.render(url)
     try:
         await email_client.send(
             sender=settings.resend.sender,
             to=email,
-            subject="password-reset",
-            text=f"{settings.app.app_base_url}{settings.app.password_reset_path}/{token}",
+            subject=RESET_PASSWORD.subject,
+            text=text,
+            html=html,
             idempotency_key=idempotency_key,
         )
     except ResendAPIError as exc:

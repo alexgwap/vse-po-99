@@ -16,4 +16,5 @@ class EmailGateway(Protocol):
         subject: str,
         text: str,
         idempotency_key: str,
+        html: str | None = None,
     ) -> SentEmail: ...

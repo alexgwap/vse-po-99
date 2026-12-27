@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import os
+import re
 from typing import cast
 
 import httpx
@@ -40,7 +41,12 @@ async def mailbox(redis: Redis, email: str) -> str:
     async with asyncio.timeout(20):
         while True:
             if value := await redis.get(f"demo:mail:{email}"):
-                return cast("str", value)
+                for line in cast("str", value).splitlines():
+                    if line.startswith(("http://", "https://")) or re.fullmatch(
+                        r"[0-9]{6}", line
+                    ):
+                        return line
+                pytest.fail("The email has no standalone confirmation link or code")
             await asyncio.sleep(0.1)
 
 

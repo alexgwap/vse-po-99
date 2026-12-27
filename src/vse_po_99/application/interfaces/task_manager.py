@@ -4,7 +4,9 @@ from typing import Protocol
 class TaskManager(Protocol):
     """Enqueues background jobs (emails, image processing) onto the worker."""
 
-    async def send_2fa(self, email: str, code: str) -> None: ...
+    async def send_2fa(
+        self, email: str, code: str, *, email_change: bool = False
+    ) -> None: ...
 
     async def send_confirmation(self, email: str, token: str) -> None: ...
 

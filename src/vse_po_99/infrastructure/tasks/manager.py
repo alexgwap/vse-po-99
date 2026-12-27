@@ -36,13 +36,18 @@ class TaskiqTaskManager:
             .with_labels(**{REQUEST_ID_LABEL: get_request_id()})
         )
 
-    async def send_2fa(self, email: str, code: str) -> None:
+    async def send_2fa(
+        self, email: str, code: str, *, email_change: bool = False
+    ) -> None:
         logger.info("Enqueuing 2FA email task")
         kicker = self._kicker(send_2fa)
         # dishka's @inject supplies settings/email_client; taskiq's stubs still
         # list them as required kiq args, so the overload never matches.
         await kicker.kiq(  # type: ignore[call-overload]
-            idempotency_key=_get_uuid7(), email=email, code=code
+            idempotency_key=_get_uuid7(),
+            email=email,
+            code=code,
+            email_change=email_change,
         )
 
     async def send_confirmation(self, email: str, token: str) -> None:
