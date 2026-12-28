@@ -49,9 +49,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1798414793.8020685,
-    "seen": 1798414830.710645,
-    "ast_hash": "40ea2b17e69254e8d401121c3919defc",
+    "mtime": 1798441378.883,
+    "seen": 1798441388.157619,
+    "ast_hash": "ab9a9c332aa546230c55adf3bfccc3a6",
     "semantic_hash": ""
   },
   "scripts/first_admin.sql": {
@@ -1726,6 +1726,18 @@
     "mtime": 1798414323.305848,
     "seen": 1798414336.523166,
     "ast_hash": "9e133c0b5becaba27154b53c39a3a617",
+    "semantic_hash": ""
+  },
+  "docs/images/kitchen-queue.webp": {
+    "mtime": 1798440592.3467338,
+    "seen": 1798441388.157621,
+    "ast_hash": "569cac9205fde8c0404df255c4b6d0ad",
+    "semantic_hash": ""
+  },
+  "docs/images/storefront.webp": {
+    "mtime": 1798440592.2802742,
+    "seen": 1798441388.157622,
+    "ast_hash": "1c924f861da6890a1945ed02722f3974",
     "semantic_hash": ""
   }
 }
